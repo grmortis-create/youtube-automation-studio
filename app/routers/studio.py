@@ -66,19 +66,26 @@ def _stage_state(v: Video, script: Script | None, assets: list[Asset]) -> list[d
     """
     from ..config import ASSETS_DIR, VOICES_DIR
     order = SONG_STAGE_ORDER if (v.meta or {}).get("is_song") else STAGE_ORDER
+    if v.fmt == "short":
+        order = [n for n in order if n != "shorts"]
     vdir, adir = VOICES_DIR / f"video_{v.id}", ASSETS_DIR / f"video_{v.id}"
     has_audio = (any(a.kind == "audio" for a in assets)
                  or (vdir.is_dir() and any(vdir.iterdir())))
     has_images = (any(a.kind in ("image", "clip") for a in assets)
                   or (adir.is_dir() and any(adir.iterdir())))
+    # A short-format video has no video_path: the assemble stage writes its single
+    # 9:16 render straight to short_path. Reading only video_path therefore marked a
+    # finished Short as "not assembled", and offered to redo work already done.
+    rendered = v.short_path if v.fmt == "short" else v.video_path
     done = {
         "script": bool(script and script.sections),
         "voice": has_audio,
         "song": has_audio,
         "assets": has_images,
-        "assemble": bool(v.video_path and Path(v.video_path).exists()),
+        "assemble": bool(rendered and Path(rendered).exists()),
         "thumbnail": bool(v.thumbnail_path and Path(v.thumbnail_path).exists()),
-        "shorts": bool(v.short_path and Path(v.short_path).exists()),
+        # Deriving Shorts only applies to a long video; a Short IS the short.
+        "shorts": (v.fmt == "short") or bool(v.short_path and Path(v.short_path).exists()),
         "upload": bool(v.youtube_video_id),
     }
     out = []

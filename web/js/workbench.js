@@ -159,17 +159,23 @@ function wbPaintStages() {
 function wbLeft(d) {
   const box = el('div', { class: 'col' });
 
-  if (d.media.video) {
+  /* A short-format video renders straight to short_path and has no video_path,
+     so play whichever render actually exists rather than assuming the long one. */
+  const isShort = d.video.fmt === 'short';
+  const main = isShort ? (d.media.short || d.media.video) : (d.media.video || d.media.short);
+  if (main) {
     box.append(el('div', { class: 'card' },
       el('div', { class: 'card-head' },
-        el('div', { class: 'card-title' }, 'The video'),
+        el('div', { class: 'card-title' }, isShort ? 'The Short' : 'The video'),
         el('div', { class: 'spacer' }),
-        d.media.short ? el('button', { class: 'btn btn-sm', onclick: () => wbPlay(d.media.short, 'Short') }, '▯ Short') : null,
-        el('a', { class: 'btn btn-sm', href: d.media.video, download: '' }, '↓ Download')),
+        (!isShort && d.media.short)
+          ? el('button', { class: 'btn btn-sm', onclick: () => wbPlay(d.media.short, 'Short') }, '▯ Short')
+          : null,
+        el('a', { class: 'btn btn-sm', href: main, download: '' }, '↓ Download')),
       el('video', {
-        src: d.media.video, controls: true, preload: 'metadata',
+        src: main, controls: true, preload: 'metadata',
         poster: d.media.thumbnail || '',
-        style: 'width:100%;border-radius:10px;background:#000;max-height:52vh',
+        style: `width:100%;border-radius:10px;background:#000;max-height:52vh${isShort ? ';max-width:300px;margin:0 auto;display:block' : ''}`,
       })));
   }
 
@@ -344,7 +350,7 @@ function wbRight(d) {
       }, ['private', 'unlisted', 'public'].map((p) =>
         el('option', { value: p, selected: v.privacy === p }, p)))),
     el('div', { class: 'row', style: 'margin-top:12px' },
-      el('button', {
+      v.fmt === 'short' ? null : el('button', {
         class: 'btn btn-sm', style: 'flex:1',
         onclick: () => wbRunStage('shorts'),
       }, '▯ Cut Shorts'),

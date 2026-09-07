@@ -144,6 +144,14 @@ def _select_stages(ctx: PipelineContext, stages: list[Stage], *,
         picked = [s for s in stages if s.name.lower() in wanted]
         if not picked:
             raise ValueError(f"no such stage(s): {', '.join(sorted(wanted))}")
+        # Every stage after `script` reads the written sections. Without them the
+        # stage runs, finds nothing, and reports success — a green tick over an
+        # empty result. Say what is actually missing instead.
+        needs_script = wanted - {"script"}
+        if needs_script and not ctx.data.get("sections"):
+            raise ValueError(
+                f"cannot run {', '.join(sorted(needs_script))} yet — this video has no "
+                "script. Run the script stage first.")
         ctx.emit(level="info", stage="pipeline",
                  message=f"▶ Running only: {', '.join(s.name for s in picked)}")
         return picked
