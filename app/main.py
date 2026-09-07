@@ -10,7 +10,7 @@ import json
 import logging
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
@@ -127,6 +127,17 @@ def index():
     if idx.exists():
         return HTMLResponse(idx.read_text("utf-8"))
     return HTMLResponse(_PLACEHOLDER)
+
+
+@app.get("/classic", response_class=HTMLResponse)
+def classic():
+    """The previous control panel — kept for the specialist tools (Clip Studio,
+    social publishing, analytics, insights, strategy) that the new workbench
+    does not cover yet."""
+    page = WEB_DIR / "classic.html"
+    if page.exists():
+        return HTMLResponse(page.read_text("utf-8"))
+    raise HTTPException(404, "classic panel not built — run scripts/build_classic_page.py")
 
 
 def main():

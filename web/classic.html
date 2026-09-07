@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Classic panel — YouTube Automation Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    /* This page is generated from the ids web/app.js needs — see
+       scripts/build_classic_page.py. It restores the specialist tools after the
+       original markup was lost; the new workbench lives at "/". */
+    .classic-banner {
+      background: #2a1f00; border: 1px solid #f59e0b55; color: #fbbf24;
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 18px; font-size: 13px;
+    }
+    .classic-banner a { color: #fbbf24; text-decoration: underline; }
+    .chart-container { position: relative; height: 240px; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+    .stat-card { background: var(--bg-card); border-radius: 12px; padding: 14px; text-align: center; }
+    .clip-card, .post-card { background: var(--bg-card); border-radius: 12px; padding: 12px; }
+    .clips-grid, .grid-3 { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+  </style>
+</head>
+<body>
+  <div id="page-loader" style="display:none"></div>
+
+  <div id="app">
+    <aside id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-icon">🎬</div>
+        <div>
+          <div class="logo-text">Classic panel</div>
+          <div class="logo-sub">specialist tools</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="nav">
+        <div class="nav-section">Overview</div>
+        <button class="nav-item" data-route="dashboard"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></button>
+        <button class="nav-item" data-route="channels"><span class="nav-icon">📺</span><span class="nav-label">Portfolio</span></button>
+        <div class="nav-section">Produce</div>
+        <button class="nav-item" data-route="create"><span class="nav-icon">✨</span><span class="nav-label">Create</span></button>
+        <button class="nav-item" data-route="videos"><span class="nav-icon">🎞️</span><span class="nav-label">Videos</span></button>
+        <button class="nav-item" data-route="kids"><span class="nav-icon">🧸</span><span class="nav-label">Kids Studio</span></button>
+        <button class="nav-item" data-route="clips"><span class="nav-icon">✂️</span><span class="nav-label">Clip Studio</span></button>
+        <button class="nav-item" data-route="research"><span class="nav-icon">🔍</span><span class="nav-label">Research</span></button>
+        <div class="nav-section">Publish</div>
+        <button class="nav-item" data-route="queue"><span class="nav-icon">✅</span><span class="nav-label">Approval Queue</span></button>
+        <button class="nav-item" data-route="calendar"><span class="nav-icon">📅</span><span class="nav-label">Calendar</span></button>
+        <button class="nav-item" data-route="publish"><span class="nav-icon">📣</span><span class="nav-label">Social Publish</span></button>
+        <div class="nav-section">Optimise</div>
+        <button class="nav-item" data-route="insights"><span class="nav-icon">💡</span><span class="nav-label">Insights</span></button>
+        <button class="nav-item" data-route="analytics"><span class="nav-icon">📈</span><span class="nav-label">Analytics</span></button>
+        <button class="nav-item" data-route="social"><span class="nav-icon">📊</span><span class="nav-label">Social Analytics</span></button>
+        <button class="nav-item" data-route="strategy"><span class="nav-icon">🎯</span><span class="nav-label">Strategy</span></button>
+        <div class="nav-section">System</div>
+        <button class="nav-item" data-route="settings"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="ws-status">
+          <span class="ws-dot" id="ws-dot"></span>
+          <span id="ws-label">connecting…</span>
+        </div>
+      </div>
+    </aside>
+
+    <header id="topbar">
+      <div class="topbar-kpi"><span class="kpi-icon">📺</span><span class="kpi-value" id="kpi-channels">–</span><span class="kpi-label">Channels</span></div>
+      <div class="topbar-kpi"><span class="kpi-icon">🎞️</span><span class="kpi-value" id="kpi-videos">–</span><span class="kpi-label">Videos</span></div>
+      <div class="topbar-kpi"><span class="kpi-icon">🚀</span><span class="kpi-value" id="kpi-published">–</span><span class="kpi-label">Published</span></div>
+      <div class="topbar-kpi"><span class="kpi-icon">⚙️</span><span class="kpi-value" id="kpi-jobs">–</span><span class="kpi-label">Running</span></div>
+      <div class="topbar-right">
+        <button class="main-channel-pill" id="main-channel-pill" hidden><span class="mc-dot"></span><span class="mc-label" id="main-channel-name">—</span></button>
+        <div class="notif-widget" id="notif-widget">
+          <button class="btn btn-secondary btn-sm" id="notif-toggle">🔔 Activity<span class="notif-badge" id="notif-badge" hidden>0</span></button>
+          <div class="notif-panel" id="notif-panel" hidden>
+            <div class="notif-head" id="notif-head">
+              <span class="notif-title">📡 Live Activity</span>
+              <div class="notif-actions">
+                <button class="notif-btn" id="notif-pin">📌</button>
+                <button class="notif-btn" id="notif-max">⤢</button>
+                <button class="notif-btn" id="notif-clear">🧹</button>
+                <button class="notif-btn" id="notif-close">✕</button>
+              </div>
+            </div>
+            <div class="notif-body" id="activity-ticker"></div>
+          </div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/">← New studio</a>
+        <button class="btn btn-secondary btn-sm" id="btn-refresh">↻</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <div class="classic-banner">
+        This is the <b>classic panel</b>, rebuilt from what <code>web/app.js</code> needs so the
+        specialist tools keep working. The main studio — creating and editing videos —
+        is at <a href="/">the new workbench</a>.
+      </div>
+      <section class="view" data-view="dashboard">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📊 Dashboard</div>
+            <div class="section-sub">Production overview and live activity</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div class="chart-container"><canvas id="dash-chart"></canvas></div>
+            <button id="dash-clear-log" class="btn btn-secondary btn-sm">dash clear log</button>
+            <div id="dash-funnel" class="flex-col"></div>
+            <div id="dash-funnel-queue" class="flex-col"></div>
+            <div id="dash-jobs" class="flex-col"></div>
+            <div id="dash-jobs-count" class="flex-col"></div>
+            <div id="dash-kpis" class="flex-col"></div>
+            <div id="dash-log" class="flex-col"></div>
+            <div id="dash-portfolio" class="flex-col"></div>
+            <button id="dash-review" class="btn btn-secondary btn-sm">dash review</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="channels">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📺 Portfolio</div>
+            <div class="section-sub">Channel concepts, health and decisions</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <button id="ch-new" class="btn btn-secondary btn-sm">ch new</button>
+            <button id="ch-review" class="btn btn-secondary btn-sm">ch review</button>
+            <div id="channels-grid" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="create">
+        <div class="section-header">
+          <div>
+            <div class="section-title">✨ Create</div>
+            <div class="section-sub">Produce one video or launch autopilot</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <form id="autopilot-form" class="flex-col" style="gap:12px;"></form>
+            <form id="create-form" class="flex-col" style="gap:12px;"></form>
+            <div id="create-jobs" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="videos">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🎞️ Videos</div>
+            <div class="section-sub">Everything produced so far</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <select id="vid-filter-channel" class="form-control"></select>
+            <select id="vid-filter-fmt" class="form-control"></select>
+            <select id="vid-filter-status" class="form-control"></select>
+            <button id="vid-refresh" class="btn btn-secondary btn-sm">vid refresh</button>
+            <input id="vid-search" class="form-control" type="search" />
+            <div id="videos-grid" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="kids">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🧸 Kids Studio</div>
+            <div class="section-sub">Songs and mascots for kids channels</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <form id="kids-form" class="flex-col" style="gap:12px;"></form>
+            <div id="kids-grid" class="flex-col"></div>
+            <div id="kids-mascot" class="flex-col"></div>
+            <select id="kids-render-mode" class="form-control"></select>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="clips">
+        <div class="section-header">
+          <div>
+            <div class="section-title">✂️ Clip Studio</div>
+            <div class="section-sub">Cut vertical clips from any source</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <select id="clip-aspect" class="form-control"></select>
+            <button id="clip-autocut" class="btn btn-secondary btn-sm">clip autocut</button>
+            <input id="clip-count" class="form-control" type="number" value="3" />
+            <select id="clip-source" class="form-control"></select>
+            <div id="clip-source-meta" class="flex-col"></div>
+            <input id="clip-upload" class="form-control" type="file" />
+            <button id="clips-brandkit" class="btn btn-secondary btn-sm">clips brandkit</button>
+            <div id="clips-grid" class="flex-col"></div>
+            <button id="clips-refresh" class="btn btn-secondary btn-sm">clips refresh</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="research">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🔍 Research</div>
+            <div class="section-sub">Topic ideation and the idea bank</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div id="research-ch-name" class="flex-col"></div>
+            <select id="research-channel" class="form-control"></select>
+            <button id="research-generate" class="btn btn-secondary btn-sm">research generate</button>
+            <input id="research-n" class="form-control" type="number" value="10" />
+            <div id="research-total" class="flex-col"></div>
+            <div id="topics-rejected" class="flex-col"></div>
+            <div id="topics-suggested" class="flex-col"></div>
+            <div id="topics-used" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="queue">
+        <div class="section-header">
+          <div>
+            <div class="section-title">✅ Approval Queue</div>
+            <div class="section-sub">Review before anything is uploaded</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <button id="queue-bulk-approve" class="btn btn-secondary btn-sm">queue bulk approve</button>
+            <select id="queue-bulk-privacy" class="form-control"></select>
+            <div id="queue-bulkbar" class="flex-col"></div>
+            <select id="queue-channel" class="form-control"></select>
+            <div id="queue-list" class="flex-col"></div>
+            <button id="queue-refresh" class="btn btn-secondary btn-sm">queue refresh</button>
+            <div id="queue-selcount" class="flex-col"></div>
+            <input id="queue-select-all" class="form-control" type="checkbox" />
+            <div id="queue-yt-banner" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="calendar">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📅 Calendar</div>
+            <div class="section-sub">What goes out when</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div id="cal-grid" class="flex-col"></div>
+            <div id="cal-month-label" class="flex-col"></div>
+            <div id="cal-strategy" class="flex-col"></div>
+            <div id="cal-upcoming" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="publish">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📣 Social Publish</div>
+            <div class="section-sub">Cross-post to other platforms</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div id="pub-accounts" class="flex-col"></div>
+            <input id="pub-autopublish" class="form-control" type="checkbox" />
+            <div id="pub-besttime" class="flex-col"></div>
+            <div id="pub-posts" class="flex-col"></div>
+            <button id="pub-refresh" class="btn btn-secondary btn-sm">pub refresh</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="insights">
+        <div class="section-header">
+          <div>
+            <div class="section-title">💡 Insights</div>
+            <div class="section-sub">What the analytics taught the studio</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <select id="insights-channel" class="form-control"></select>
+            <div id="insights-groups" class="flex-col"></div>
+            <button id="insights-learn" class="btn btn-secondary btn-sm">insights learn</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="analytics">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📈 Analytics</div>
+            <div class="section-sub">Channel and video performance</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div class="chart-container"><canvas id="an-subs-chart"></canvas></div>
+            <div class="chart-container"><canvas id="an-video-chart"></canvas></div>
+            <div class="chart-container"><canvas id="an-views-chart"></canvas></div>
+            <select id="analytics-channel" class="form-control"></select>
+            <button id="analytics-learn" class="btn btn-secondary btn-sm">analytics learn</button>
+            <button id="analytics-pull" class="btn btn-secondary btn-sm">analytics pull</button>
+            <select id="analytics-video" class="form-control"></select>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="social">
+        <div class="section-header">
+          <div>
+            <div class="section-title">📊 Social Analytics</div>
+            <div class="section-sub">Cross-platform post metrics</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div id="soc-ab" class="flex-col"></div>
+            <div id="soc-posts" class="flex-col"></div>
+            <div id="soc-summary" class="flex-col"></div>
+            <button id="soc-sync" class="btn btn-secondary btn-sm">soc sync</button>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="strategy">
+        <div class="section-header">
+          <div>
+            <div class="section-title">🎯 Strategy</div>
+            <div class="section-sub">The viral playbook in force</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <div id="strategy-content" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+      <section class="view" data-view="settings">
+        <div class="section-header">
+          <div>
+            <div class="section-title">⚙️ Settings</div>
+            <div class="section-sub">Keys, providers and automation</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex-col" style="gap:14px;">
+            <form id="keys-form" class="flex-col" style="gap:12px;"></form>
+            <div id="keys-known" class="flex-col"></div>
+            <div id="provider-list" class="flex-col"></div>
+            <div id="settings-automation" class="flex-col"></div>
+            <select id="settings-channel" class="form-control"></select>
+            <div id="settings-channel-cfg" class="flex-col"></div>
+            <div id="settings-checklist" class="flex-col"></div>
+            <form id="settings-form" class="flex-col" style="gap:12px;"></form>
+            <div id="settings-keys-list" class="flex-col"></div>
+            <div id="settings-providers" class="flex-col"></div>
+            <div id="settings-youtube" class="flex-col"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- chrome the script expects -->
+  <div id="toast-container"></div>
+  <div id="modal-overlay" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><div id="modal-title"></div><button id="modal-close" class="btn btn-ghost btn-sm">✕</button></div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+  <div id="drawer-overlay" class="drawer-overlay"></div>
+  <aside id="drawer" class="drawer">
+    <div class="drawer-header"><div id="drawer-title"></div><button id="drawer-close" class="btn btn-ghost btn-sm">✕</button></div>
+    <div id="drawer-body" class="drawer-body"></div>
+  </aside>
+    <div id="drawer-an-chart" class="flex-col"></div>
+    <div id="modal-vid-chart" class="flex-col"></div>
+    <div id="notif-clear" class="flex-col"></div>
+    <div id="notif-close" class="flex-col"></div>
+    <div id="notif-head" class="flex-col"></div>
+    <div id="notif-max" class="flex-col"></div>
+    <div id="notif-pin" class="flex-col"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

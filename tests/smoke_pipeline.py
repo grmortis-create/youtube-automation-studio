@@ -4,6 +4,11 @@ directly via the orchestrator and asserts real artefacts were produced.
 
 Run: python tests/smoke_pipeline.py [long|short] ["optional topic"]
 """
+import sys as _sys  # UTF-8 stdout: a Windows cp1252 console turns one emoji
+for _s in (_sys.stdout, _sys.stderr):  # into a UnicodeEncodeError at the last line
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import asyncio
 import sys
 from pathlib import Path

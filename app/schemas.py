@@ -52,6 +52,7 @@ class VideoCreate(BaseModel):
     privacy: Optional[str] = None        # private | unlisted | public
     make_short: Optional[bool] = None    # derive a Short from a long video
     research_topic_id: Optional[int] = None
+    stop_after: Optional[str] = None     # build only this far, then pause for review
     params: dict[str, Any] = {}
 
 

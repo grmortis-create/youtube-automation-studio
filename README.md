@@ -107,8 +107,9 @@ pip install -r requirements.txt
 # 2. run the app
 python -m app.main          # or:  uvicorn app.main:app --port 8099
 
-# 3. open the control panel
-#    http://127.0.0.1:8099
+# 3. open the studio
+#    http://127.0.0.1:8099          the workbench
+#    http://127.0.0.1:8099/classic  the older panel (clips, social, analytics)
 ```
 
 That's it — the studio is **fully functional and free** immediately:
@@ -144,6 +145,62 @@ image_priority: [asset_studio, pexels, placeholder]
 
 Environment variables override `config/settings.yaml`, which overrides built-in defaults. Any setting can be
 overridden with `YTA_<NAME>` (e.g. `YTA_PORT=9000`); API keys use the names in the table above.
+
+---
+
+## 🎛️ The workbench (the main interface)
+
+Open `http://127.0.0.1:8099` and you get a **workbench**, not a dashboard. The
+difference matters: a dashboard shows you what a black box did, a workbench lets
+you change it.
+
+**Home** asks one question — *what are we making?* — writes the script, and then
+**stops**. Reading words costs seconds; rendering a video costs minutes, and most
+ideas die at the first read. Nothing else runs until you say so.
+
+**The video workbench** (`#video/<id>`) opens one video with every part editable:
+
+| Part | What you can do | The AI button |
+|---|---|---|
+| Title | type over it | **✦ Title ideas** — 6 angles on the same video |
+| Storyboard | edit any scene's words, heading and length | **✦ Rewrite** / **Tighten** per scene |
+| Pictures | redraw any single scene, or change its prompt | **✦ Unify the look** — one palette across all scenes |
+| Thumbnail | set the overlay words and the image prompt | **✦ Ideas** — 3 concepts with the reasoning |
+| Description | write it yourself | **✦ Write it** — with chapters and a debate prompt |
+| Tags | add and remove | **✦ Suggest** — search tags plus hashtags |
+
+A **build bar** across the top shows the seven stages. Every one is a button:
+click `assets` to redraw only the pictures, `assemble` to only re-cut. Nothing
+forces a full rebuild.
+
+**The co-pilot** (`✦ Co-pilot`, or `Ctrl`/`Cmd` + `K`) is an AI with the studio's
+own verbs as tools. "Give me 5 ideas for my best channel", "write a script about
+a deep-sea mystery", "make the hook of the newest video shorter" — it does the
+work and prints every tool it ran underneath its reply. It cannot change a
+video's visibility and it cannot publish; those stay human decisions.
+
+> The previous control panel lives on at `/classic` for the specialist tools —
+> Clip Studio, social publishing, cross-platform analytics, insights and
+> strategy. It is generated from the ids `web/app.js` needs; rebuild it with
+> `python -m scripts.build_classic_page`.
+
+---
+
+## 🩺 When the AI stops answering
+
+Model names get retired without notice, and a studio that silently falls back to
+its offline template writer looks exactly like one that is working. So:
+
+- The **brain badge** in the top bar names the model actually answering, and turns
+  amber when none is.
+- `GET /api/ai/status` returns the live provider chain.
+- Each backend is **probed for real** (not merely checked for a key) and reports
+  why it is out — including the replacement model name when a provider names one.
+- `llm.complete()` walks the **whole** priority chain: when one backend fails
+  mid-run, the next takes over instead of the call failing.
+
+If a backend says a model is retired, paste the replacement it names into
+**Settings → Models**.
 
 ---
 

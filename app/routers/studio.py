@@ -58,10 +58,19 @@ def _media_url(path: str | None) -> str | None:
 
 
 def _stage_state(v: Video, script: Script | None, assets: list[Asset]) -> list[dict]:
-    """What is done, what is next — the build bar's data."""
+    """What is done, what is next — the build bar's data.
+
+    Asset rows are written best-effort by the stages, so the files on disk are the
+    honest answer: a build bar that says "voice: not yet" over a folder full of
+    narration would send the user to redo work that is already done.
+    """
+    from ..config import ASSETS_DIR, VOICES_DIR
     order = SONG_STAGE_ORDER if (v.meta or {}).get("is_song") else STAGE_ORDER
-    has_audio = any(a.kind == "audio" for a in assets)
-    has_images = any(a.kind in ("image", "clip") for a in assets)
+    vdir, adir = VOICES_DIR / f"video_{v.id}", ASSETS_DIR / f"video_{v.id}"
+    has_audio = (any(a.kind == "audio" for a in assets)
+                 or (vdir.is_dir() and any(vdir.iterdir())))
+    has_images = (any(a.kind in ("image", "clip") for a in assets)
+                  or (adir.is_dir() and any(adir.iterdir())))
     done = {
         "script": bool(script and script.sections),
         "voice": has_audio,

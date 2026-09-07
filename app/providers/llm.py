@@ -121,6 +121,11 @@ class OllamaLLM(LLMProvider):
         return str(settings.get("ollama_model", "llama3.1"))
 
     def available(self) -> tuple[bool, str]:
+        # Cached like the rest: an absent local Ollama costs a 2s connect timeout,
+        # and paying that on every settings render made the page look broken.
+        return _probe(self, self._probe)
+
+    def _probe(self) -> tuple[bool, str]:
         try:
             r = httpx.get(f"{self._base()}/api/tags", timeout=_PROBE_TIMEOUT)
             r.raise_for_status()

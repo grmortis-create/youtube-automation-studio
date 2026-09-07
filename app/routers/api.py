@@ -77,13 +77,24 @@ def get_settings():
 def update_settings(body: schemas.SettingsUpdate):
     settings.save_file(body.values)
     settings.reload()
+    _reprobe()
     return {"ok": True}
 
 
 @router.post("/settings/keys")
 def set_key(body: schemas.KeyUpdate):
     settings.set_key(body.provider, body.value)
+    _reprobe()
     return {"ok": True}
+
+
+def _reprobe() -> None:
+    """Forget the cached availability results so the next check reflects the change."""
+    try:
+        from ..providers.llm import invalidate_probes
+        invalidate_probes()
+    except Exception:  # noqa: BLE001
+        pass
 
 
 @router.get("/playbook")
@@ -331,7 +342,8 @@ def create_video(body: schemas.VideoCreate):
         title = v.title or v.topic or "Auto topic"
     jid = manager.submit(JobType.PIPELINE, title=f"Produce: {title}",
                          channel_id=body.channel_id, video_id=vid,
-                         params={"publish": body.publish})
+                         params={"publish": body.publish,
+                                 "stop_after": body.stop_after or None})
     bus.entity_update("video", {"id": vid, "status": VideoStatus.IDEA})
     return {"video_id": vid, "job_id": jid}
 

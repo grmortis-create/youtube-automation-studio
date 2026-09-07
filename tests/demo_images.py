@@ -1,4 +1,9 @@
 """Demo the real (Pollinations) image generator + regenerate video_4 thumbnail."""
+import sys as _sys  # UTF-8 stdout: a Windows cp1252 console turns one emoji
+for _s in (_sys.stdout, _sys.stderr):  # into a UnicodeEncodeError at the last line
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import asyncio, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent

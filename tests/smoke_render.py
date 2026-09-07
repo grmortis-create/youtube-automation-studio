@@ -1,6 +1,11 @@
 """Smoke test for the render core: image gen -> ken burns -> slideshow + burned captions.
 Run: python tests/smoke_render.py
 """
+import sys as _sys  # UTF-8 stdout: a Windows cp1252 console turns one emoji
+for _s in (_sys.stdout, _sys.stderr):  # into a UnicodeEncodeError at the last line
+    try: _s.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
 import sys
 from pathlib import Path
 

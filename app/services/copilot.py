@@ -107,7 +107,14 @@ def _t_create_video(channel_id: int, topic: str = "", title: str = "",
 
 
 def _t_set_fields(video_id: int, title: str = "", description: str = "",
-                  tags: Any = None, topic: str = "", privacy: str = "") -> Any:
+                  tags: Any = None, topic: str = "") -> Any:
+    """Change a video's wording.
+
+    Visibility is deliberately NOT settable here. Asked only to rewrite a title,
+    a model will happily also send `privacy` because the argument exists — and a
+    video silently flipped to "public" is one upload away from being published
+    without anyone deciding to. Visibility stays a human choice, made in the UI.
+    """
     changed = []
     with session_scope() as s:
         v = s.get(Video, int(video_id))
@@ -119,8 +126,6 @@ def _t_set_fields(video_id: int, title: str = "", description: str = "",
             v.description = description; changed.append("description")
         if topic:
             v.topic = topic; changed.append("topic")
-        if privacy in ("private", "unlisted", "public"):
-            v.privacy = privacy; changed.append("privacy")
         if isinstance(tags, list) and tags:
             v.tags = [str(t) for t in tags]; changed.append("tags")
         v.updated_at = datetime.utcnow()
@@ -223,10 +228,10 @@ TOOLS: dict[str, tuple[str, dict[str, str], Callable[..., Any]]] = {
                       "stop_after": "script|voice|assets|assemble|thumbnail — "
                                     "use 'script' unless the user asked for the whole thing"},
                      _t_create_video),
-    "set_fields": ("Change a video's packaging.",
+    "set_fields": ("Change a video's wording. Visibility is not settable — that is "
+                   "the user's decision, made in the interface.",
                    {"video_id": "int", "title": "str", "description": "str",
-                    "tags": "list of str", "topic": "str",
-                    "privacy": "private|unlisted|public"}, _t_set_fields),
+                    "tags": "list of str", "topic": "str"}, _t_set_fields),
     "edit_scene": ("Rewrite one scene of the script.",
                    {"video_id": "int", "index": "0-based scene number",
                     "narration": "the spoken line", "heading": "scene label",
@@ -374,6 +379,7 @@ def turn(message: str, history: list[dict], emit) -> dict:
     transcript.append(f"USER: {message}")
 
     performed: list[dict] = []
+    seen_actions: set[str] = set()
     say = ""
     for round_no in range(MAX_ROUNDS):
         prompt = "\n\n".join(transcript) + "\n\nYOU (JSON only):"
@@ -384,7 +390,15 @@ def turn(message: str, history: list[dict], emit) -> dict:
         actions = reply["actions"]
         if not actions:
             break
-        results = [_run_action(a, emit) for a in actions]
+        # A model that repeats itself across rounds should not run the same write
+        # twice; identical (tool, args) pairs in one turn are collapsed.
+        results = []
+        for a in actions:
+            key = json.dumps([a.get("tool"), a.get("args")], sort_keys=True, default=str)
+            if key in seen_actions:
+                continue
+            seen_actions.add(key)
+            results.append(_run_action(a, emit))
         performed.extend(results)
         if round_no == MAX_ROUNDS - 1:
             break
