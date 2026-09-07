@@ -107,6 +107,9 @@ function wbHeader(v, d) {
       el('button', {
         class: 'btn btn-primary', onclick: wbBuildRest,
       }, d.stages.every((s) => s.done || s.optional) ? '↻ Rebuild' : 'Build the rest →'),
+      el('button', {
+        class: 'btn btn-ghost btn-sm', title: 'Delete this video', onclick: wbDelete,
+      }, '🗑'),
     ),
     title,
     el('div', { class: 'row', style: 'margin-top:8px' },
@@ -397,6 +400,33 @@ async function wbPatchScene(index, fields) {
   } catch (e) {
     toast(`Could not save the scene: ${e.message}`, 'critical');
   }
+}
+
+function wbDelete() {
+  const v = WB.data.video;
+  const wipe = el('input', { type: 'checkbox' });
+  openModal('Delete this video?', el('div', { class: 'col' },
+    el('div', {}, `“${v.title || v.topic || 'Untitled'}” and its script, scenes and images `
+      + 'will be removed from the studio.'),
+    el('label', { class: 'check' }, wipe, 'Also erase the rendered files from disk'),
+    el('div', { class: 'small muted' },
+      'Its job history and any insight it produced are kept — they outlive the video.'),
+  ), {
+    footer: frag(
+      el('button', { class: 'btn', onclick: closeModal }, 'Keep it'),
+      el('button', {
+        class: 'btn btn-danger',
+        onclick: async () => {
+          closeModal();
+          try {
+            await api(`videos/${WB.vid}`, { method: 'DELETE', query: { files: wipe.checked } });
+            toast('Deleted', 'good');
+            go('library');
+          } catch (e) { toast(`Could not delete: ${e.message}`, 'critical'); }
+        },
+      }, 'Delete'),
+    ),
+  });
 }
 
 async function wbAddScene() {

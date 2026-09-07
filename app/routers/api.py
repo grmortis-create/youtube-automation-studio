@@ -366,13 +366,52 @@ def get_video(vid: int):
 
 
 @router.delete("/videos/{vid}")
-def delete_video(vid: int):
+def delete_video(vid: int, files: bool = Query(False, description="also erase the rendered files")):
+    """Delete a video and everything that points at it.
+
+    Seven tables carry a video_id, so deleting the row alone always tripped the
+    foreign-key constraint and returned a 500 — meaning no video that had ever
+    been through the pipeline could be removed. Detach or delete the dependants
+    first, in the right order.
+    """
+    from pathlib import Path as _Path
+    from ..models import Clip, SocialPost   # the rest are imported at module level
+
     with session_scope() as s:
         v = s.get(Video, vid)
         if not v:
             raise HTTPException(404, "video not found")
+        paths = [v.video_path, v.short_path, v.thumbnail_path]
+
+        # Owned by the video — they mean nothing without it.
+        for model in (Script, Asset, AnalyticsSnapshot):
+            for row in s.exec(select(model).where(model.video_id == vid)).all():
+                s.delete(row)
+        # Worth keeping, but must let go: a job's history and a lesson learned
+        # outlive the video they came from.
+        for model in (Job, Insight, SocialPost):
+            for row in s.exec(select(model).where(model.video_id == vid)).all():
+                row.video_id = None
+                s.add(row)
+        for clip in s.exec(select(Clip).where(Clip.source_video_id == vid)).all():
+            clip.source_video_id = None
+            s.add(clip)
+        s.flush()
         s.delete(v)
-    return {"ok": True}
+
+    removed = 0
+    if files:
+        for p in paths:
+            if not p:
+                continue
+            try:
+                fp = _Path(p)
+                if fp.is_file():
+                    fp.unlink()
+                    removed += 1
+            except OSError:
+                pass
+    return {"ok": True, "deleted": vid, "files_removed": removed}
 
 
 @router.post("/videos/{vid}/rerun")
