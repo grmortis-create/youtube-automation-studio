@@ -1,0 +1,41 @@
+{
+  "shipped_this_pass": [
+    {"feature": "Notifications (Discord/Telegram/Slack/webhook)", "why": "Stay informed when a video renders, publishes, or a job fails — no need to watch the dashboard."},
+    {"feature": "Demonetization risk checker", "why": "Each script is scored for advertiser-friendliness with flagged terms, so you review risky videos before going public."},
+    {"feature": "Keyword research (free YouTube autocomplete)", "why": "Real search-demand suggestions for titles/tags — VidIQ-style, no key."},
+    {"feature": "Usage & cost tracking", "why": "See images/scripts/renders/uploads produced and confirm $0 marginal cost on free providers."}
+  ],
+  "top_priorities_next": [
+    {"feature": "Stock VIDEO b-roll", "category": "production", "value": "high", "effort": "med", "why": "Mix real moving footage (Pexels video — key already added) with the AI/photo stills for far better retention. The single biggest visual upgrade."},
+    {"feature": "Competitor & outlier tracking", "category": "research", "value": "high", "effort": "med", "why": "Track rival channels and surface their OVERPERFORMING videos (1of10/Spotter style) to model proven winners. Needs YouTube connected."},
+    {"feature": "Trend detection (Google Trends + YouTube trending)", "category": "research", "value": "high", "effort": "med", "why": "Data-driven topic selection + timing instead of LLM guesses."},
+    {"feature": "Thumbnail/title A/B result tracking", "category": "optimization", "value": "high", "effort": "low", "why": "We already make 3 thumbnail variants — record which wins on CTR and feed it to the learning loop."},
+    {"feature": "Multi-language dubbing", "category": "production", "value": "high", "effort": "med", "why": "Translate a script and re-voice it to spin up other-language channels — multiplies audience with the same content."},
+    {"feature": "Cross-post Shorts to TikTok + Instagram Reels", "category": "distribution", "value": "high", "effort": "high", "why": "Same Short, 3x the reach. Top-of-funnel growth multiplier."},
+    {"feature": "Brand kit (intro/outro + logo watermark + lower-thirds)", "category": "production", "value": "med", "effort": "med", "why": "Consistent branding = instant recognition + higher trust/CTR."},
+    {"feature": "Retention-curve analysis + viral/dip alerts", "category": "analytics", "value": "high", "effort": "med", "why": "Pull audience-retention, alert when a video outperforms or drops, auto-suggest the next iteration."},
+    {"feature": "Pinned comment + Community post automation", "category": "distribution", "value": "med", "effort": "low", "why": "The playbook's comment-velocity tactic, automated. Needs YouTube connected."},
+    {"feature": "CPM/RPM by geography + revenue forecast", "category": "monetization", "value": "med", "effort": "med", "why": "A money dashboard so you optimise for revenue, not just views."}
+  ],
+  "backlog": [
+    {"feature": "Content-gap analysis", "category": "research"},
+    {"feature": "AI video clips (local SVD/AnimateDiff/LTX on your GPU)", "category": "production"},
+    {"feature": "Sound-effects library + auto SFX on cuts", "category": "production"},
+    {"feature": "Kinetic/animated word-by-word captions", "category": "production"},
+    {"feature": "ElevenLabs / premium voice option", "category": "production"},
+    {"feature": "Auto silence-removal + beat-synced cuts", "category": "production"},
+    {"feature": "End screens & cards", "category": "optimization"},
+    {"feature": "SEO score per video", "category": "optimization"},
+    {"feature": "Premieres scheduling", "category": "distribution"},
+    {"feature": "Affiliate-link & sponsorship-slot manager", "category": "monetization"},
+    {"feature": "Returning-viewer cohort analysis", "category": "analytics"},
+    {"feature": "Anomaly detection on metrics", "category": "analytics"},
+    {"feature": "Content calendar planning (month view)", "category": "automation"},
+    {"feature": "Onboarding wizard", "category": "ux"},
+    {"feature": "Global search / command palette", "category": "ux"},
+    {"feature": "Kanban content-pipeline board", "category": "ux"},
+    {"feature": "Keyboard shortcuts", "category": "ux"},
+    {"feature": "Templates / presets per channel", "category": "ux"},
+    {"feature": "In-app roadmap view", "category": "ux"}
+  ]
+}

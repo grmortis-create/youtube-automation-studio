@@ -1,0 +1,422 @@
+{
+  "niche_recommendation": {
+    "top_pick": {
+      "name": "What If / Hypothetical Scenarios",
+      "why": "Uniquely maximizes all four goals with the least operational drag: the premise IS the hook (drives both clicks and shares), the speculative framing means nothing to fact-check, no copyright to clear, and no medical/financial/crime liability, so it sidesteps 2026's tightening on sensitive and shock topics. It sustains 8-9/10 retention via built-in mystery-stakes-resolution arcs and scores a perfect 10/10 automation fit (AI imagery + TTS + kinetic captions, zero copyrighted footage). It monetizes decently ($6-11 RPM) and high view volume plus long-form mid-rolls offset the lower RPM versus AI Tools (which needs constant fact-checking and updating) or True Crime (rising demonetization risk).",
+      "comment_driver": "Built-in disagreement loop: viewers reflexively argue the proposed outcome, add their own theory, and request the next scenario ('do what if the dinosaurs never died next'). Every video ends with an explicit two-sided debate prompt to weaponize this.",
+      "retention_strength": "8-9/10. Speculative narrative carries a natural mystery-stakes-resolution arc; cliffhanger structure compels completion. Target 50%+ AVP on long-form and 75%+ first-30s retention.",
+      "monetization": "$6-11 RPM (entertainment/education blend). Run long-form at 8-12 min to enable 2-3 mid-rolls; high view volume offsets the moderate RPM. Layer affiliate/merch and channel memberships later. Shorts RPM (~$0.03-0.08) is negligible, so Shorts exist only as a discovery/subscriber funnel into long-form where revenue lives.",
+      "visual_approach": "AI-generated establishing images with Ken Burns slow-zoom motion, royalty-free stock B-roll (Pexels/Storyblocks), animated maps/diagrams, kinetic burned-in captions over AI TTS narration with a 15-25 dB-under music bed. Zero copyrighted footage. Maintain one consistent thumbnail template (recurring color scheme, font, corner logo) for at-a-glance recognition.",
+      "example_titles": [
+        "What If the Internet Disappeared for One Year?",
+        "What If You Could Never Sleep Again?",
+        "What If Antarctica Melted Tomorrow?",
+        "What If Money Suddenly Stopped Existing?",
+        "What If Humans Vanished for 100 Years?",
+        "What If Earth Stopped Spinning for 5 Seconds?",
+        "What If Every Volcano Erupted at Once?",
+        "What If You Lived Forever (And Couldn't Die)?"
+      ]
+    },
+    "alternatives": [
+      {
+        "name": "Psychology Facts & Human Behavior",
+        "why": "Best hedge/second-channel pick. Higher RPM ($7-14), 8/10 retention, 9/10 automation. Self-relevance hooks ('People who do X are secretly...') drive screenshot-shares and 'this is so me' comments. Frame as 'theories/observations' to dodge hard medical claims."
+      },
+      {
+        "name": "Dark History & Unsolved Mysteries (narration)",
+        "why": "Highest raw retention (9/10, 65-82% completion) and strong RPM ($8-15) via long watch-time mid-rolls. Lower automation (7/10) and you must stick to historical/public-domain cases to avoid 2026 sensitive-topic demonetization."
+      },
+      {
+        "name": "Stoicism & Practical Philosophy",
+        "why": "Stickiest, most loyal returning audience (boosts the returning-viewer satisfaction signal) and strongest membership/course upside, but lower entertainment RPM ($4-9) and higher competition (7/10)."
+      }
+    ],
+    "format_strategy": "Commit to ONE channel: What If / Hypothetical Scenarios. Cadence: 2 long-form (8-12 min) per week on fixed slots plus 3-4 Shorts per week (15-30s) as top-of-funnel discovery (~74% of Shorts views come from non-subscribers). Treat the two formats as DECOUPLED models (Shorts were split from long-form recommendations in late 2025) — Shorts acquire subscribers and tease long-form via the persistent in-Shorts link + pinned comment, they do NOT pass viral momentum to long-form. Every long-form video is built as part of a themed series and auto-added to a playlist at publish so suggested-to-suggested chaining keeps viewers in your content. Same intro visual style, recurring 'What If' series naming, and AI host voice across both formats for instant recognition and trust."
+  },
+  "hook_formulas": [
+    {
+      "name": "Premise-as-Hook (long-form cold open)",
+      "template": "What if [bold scenario] — [cut to a concrete AI proof-image of that scenario within 2s]. By the end, [tease the most shocking consequence, do NOT resolve].",
+      "when_to_use": "Long-form first 0-4s. The default for every What If video. Cut all 'today we explore' preamble; lead with the scenario stated plainly plus a visual lock, then tease the biggest downstream consequence."
+    },
+    {
+      "name": "Stake + Visual Lock",
+      "template": "[Bold loss/result stated plainly] ... [cut to proof image within 2s]. And the reason it happened was [tease, do NOT resolve].",
+      "when_to_use": "Long-form 0-4s when a high stake exists (collapse, extinction, disappearance). Replaces preamble with stakes + proof + open loop."
+    },
+    {
+      "name": "In-Media-Res Result Flash (Shorts)",
+      "template": "[0.3-1s flash of the end-state / payoff scene] -> hard cut to 'Here's exactly how we got here' / start of the chain.",
+      "when_to_use": "Shorts 0-1s. The flash proves the payoff is worth waiting for and seeds the loop you will close on."
+    },
+    {
+      "name": "Self-Identifying / Pain-Point Question",
+      "template": "What if [thing the viewer relies on every day] [vanished / failed] tomorrow? You'd [specific personal consequence].",
+      "when_to_use": "Shorts and long-form intros to filter for the right viewer and open an information gap. Avoid yes/no questions a viewer can answer and leave."
+    },
+    {
+      "name": "Contradiction / Pattern-Interrupt",
+      "template": "Everyone thinks [scenario] would [obvious outcome]. It's the opposite — [counterintuitive result].",
+      "when_to_use": "Shorts (0-2s) and long-form. Open mid-statement with no setup so the brain can't predict and tune out. Best for myth-busting a popular assumption about the scenario."
+    },
+    {
+      "name": "Negative / Mistake Hook",
+      "template": "Stop assuming [common belief about the scenario] — here's what would actually happen.",
+      "when_to_use": "Shorts and long-form. Loss-aversion outperforms gain; use to correct a widely-held wrong assumption about the hypothetical."
+    },
+    {
+      "name": "30-Second Re-Hook (second hook)",
+      "template": "But before the obvious disaster, there's one consequence nobody predicts — [restate stakes + tease the biggest payoff still coming].",
+      "when_to_use": "At the 20-35s mark of long-form, right after the cold open delivers initial value, to reset the attention clock and make it 'feel like the video starts now.'"
+    }
+  ],
+  "retention_tactics": [
+    {
+      "tactic": "Cold-open hook fully landed by 2.5-3s",
+      "how": "Deliver the complete hook in 2-2.5s with a 0.5s buffer before the 3s mark. Open on a high-contrast, in-focus, moving AI frame. Cut ALL preamble; lead with the scenario plus a proof image. State the stake plainly, then tease the biggest consequence.",
+      "cadence": "Hook landed by 2.5-3s. If 3s retention drops below 60% (Shorts) or first-30s drops below 60% (long-form), swap the hook on the next iteration."
+    },
+    {
+      "tactic": "Stacked open loops / curiosity gaps",
+      "how": "Tease each consequence without resolving it ('the reason was not what you'd think'), then open a fresh loop before closing the prior one so an unanswered question always pulls the viewer forward.",
+      "cadence": "Keep at least 1 open loop live at all times; open a new loop before every payoff. Open loops add ~32% watch time."
+    },
+    {
+      "tactic": "Pattern interrupts",
+      "how": "Reset the attention clock with an abrupt change: zoom punch, color/contrast shift, freeze-frame with text, SFX, B-roll cutaway, or map/diagram cutaway. Vary the type so it stays unpredictable.",
+      "cadence": "One within the first 5s (~23% retention lift), a deliberate interrupt at 25-35s, then every 30-40s thereafter."
+    },
+    {
+      "tactic": "But/Therefore narrative momentum",
+      "how": "Chain scenario consequences as 'X happens, BUT then Y, THEREFORE Z.' Never connect beats with flat 'and then.' Every 'but' opens a new loop; every 'therefore' delivers a micro-payoff and launches the next beat.",
+      "cadence": "At least one but/therefore turn per ~15-30s beat; never more than ~2 sentences of flat 'and then' chaining."
+    },
+    {
+      "tactic": "Mid-video re-hooks",
+      "how": "Briefly remind the viewer what's still coming and why it's worth staying ('the part that actually breaks civilization is next'). Pair with a 5-10 quick-cut burst sequence to re-energize.",
+      "cadence": "Long-form: every 2-3 minutes plus at every retention dip flagged in Studio. Shorts: a single re-hook for Shorts over ~25s."
+    },
+    {
+      "tactic": "Payoff timing",
+      "how": "Pay off small consequence-loops continuously to build trust while deliberately holding the single most shocking consequence late. Seed the headline payoff in the hook so loyal viewers push past the drop-off cliff.",
+      "cadence": "Micro-payoff every 20-40s; reserve the biggest payoff for after minute 8 in long-form (loyalty/AVD compounds there). In Shorts, deliver the core payoff by ~60-70% of runtime, then a final button."
+    },
+    {
+      "tactic": "Scene / B-roll cadence",
+      "how": "Vary cut rate rather than holding a constant rhythm — fast during high-energy consequences, slower on the single most important point. Alternate AI establishing shots with B-roll, animated maps, and diagrams. Insert a burst of 5-10 quick cuts every 2-3 min.",
+      "cadence": "Hooks/Shorts: a visual change every 1.5-2s (never slower than ~2s, never faster than ~1.2s). Long-form body: a visual change every 15-25s."
+    },
+    {
+      "tactic": "Remove dead air",
+      "how": "Run AI silence-removal on the rough cut; cut filler, breaths, and thinking pauses. Keep only intentional micro-pauses for drama (a beat before a reveal).",
+      "cadence": "No unintentional silence over ~0.5s; allow deliberate dramatic pauses of only 1-2s before key reveals."
+    },
+    {
+      "tactic": "Audio / music as a retention tool",
+      "how": "Bed music 15-25 dB under the voice (voice always the loudest element). Change track at each chapter/emotional turn; drop the music out 1-2s before every major reveal (silence creates impact); follow high-energy cuts with a quiet beat for contrast. Add SFX on cuts and interrupts.",
+      "cadence": "New track/variation at each chapter or emotional shift; music duck/cut 1-2s before every major reveal."
+    },
+    {
+      "tactic": "Words-per-minute pacing",
+      "how": "Deliver confidently, slightly faster than conversation, especially in the hook. Speed up in dense consequence chains; slow down on the single most important sentence.",
+      "cadence": "Target 160 WPM (range 150-170); slow to ~130-150 on the most important reveal."
+    },
+    {
+      "tactic": "Session-time / end-screen chaining",
+      "how": "End on an open loop pointing to a specific next video in the same What If series. Trigger the next-video CTA at the emotional high, not after a slow outro. Auto-add every upload to its series playlist via the Data API at publish.",
+      "cadence": "Cut the outro to under ~10s; fire the next-video CTA at the emotional peak, not after energy drops."
+    }
+  ],
+  "engagement_tactics": [
+    {
+      "goal": "comment",
+      "tactic": "Close every long-form with a two-sided debate prompt tied to the scenario so viewers self-sort and argue, stacking top-level comments and reply threads. Controversy must be about the hypothetical outcome, not about people or groups.",
+      "example_cta": "Would humanity survive this or go extinct within a year? Team Survive or Team Extinct — pick a side below. No fence-sitters.",
+      "placement": "midroll"
+    },
+    {
+      "goal": "comment",
+      "tactic": "Drop a low-effort 'request the next scenario' prompt any viewer can answer in a few words, lowering the barrier so even passive viewers comment and you crowdsource future titles.",
+      "example_cta": "Drop the ONE 'what if' you want me to break down next — most-liked comment becomes Tuesday's video.",
+      "placement": "outro"
+    },
+    {
+      "goal": "like",
+      "tactic": "Ask for the like immediately AFTER a concrete payoff or 'wow' consequence, never cold at the start. Pair the spoken ask with an on-screen like animation (verbal + visual converts far better than either alone).",
+      "example_cta": "If that consequence just rewired how you see this, smash the like — it genuinely helps the channel reach more people.",
+      "placement": "midroll"
+    },
+    {
+      "goal": "share",
+      "tactic": "Engineer a quotable 'wow-fact' or mic-drop consequence, then nudge a share at that peak using a 'send this to someone who...' framing so viewers map it onto a specific person.",
+      "example_cta": "That stat blew my mind too — send this to the friend who'd argue with you about it.",
+      "placement": "midroll"
+    },
+    {
+      "goal": "subscribe",
+      "tactic": "Plant an ultra-light single-sentence subscribe mention right after the hook (tied to the video's promise), then make the real ask at the value peak as a value-promise + cadence, never a plea.",
+      "example_cta": "Subscribe if you want a new 'what if' deep-dive like this every Tuesday and Friday — we're getting into it now.",
+      "placement": "intro"
+    },
+    {
+      "goal": "session",
+      "tactic": "On the end screen, point viewers into the SERIES PLAYLIST (not a single video) so autoplay rolls the next episode with zero decision, driving the biggest session-watch-time lift. Keep delivering value through the outro instead of recapping.",
+      "example_cta": "This is part of the full What If series — tap the playlist on screen and the next scenario plays automatically.",
+      "placement": "outro"
+    }
+  ],
+  "title_ctr": [
+    {
+      "pattern": "What If [Specific Scenario]? — the core channel pattern; the premise is the hook",
+      "example": "What If the Internet Disappeared for One Year?"
+    },
+    {
+      "pattern": "What If [Scenario] [Time Constraint that raises stakes]?",
+      "example": "What If Earth Stopped Spinning for 5 Seconds?"
+    },
+    {
+      "pattern": "[Number] [Specific Nouns] That [Surprising Outcome] — odd/small numbers (3,5,7) outperform",
+      "example": "7 Things That Would Happen If Money Vanished Overnight"
+    },
+    {
+      "pattern": "Why [Common Belief About a Scenario] Is Wrong — negativity/novelty bias stops the scroll",
+      "example": "Why Surviving a Nuclear Winter Is Easier Than You Think"
+    },
+    {
+      "pattern": "[Primary Keyword]: [Curiosity Tail] — front-load the searchable keyword in the first ~45 chars for mobile + search",
+      "example": "Nuclear Winter: The 3 Days That Decide Everything"
+    },
+    {
+      "pattern": "Do/See THIS Before [Action] — capitalize at most ONE word for emphasis (ALL CAPS reads as spam)",
+      "example": "What Happens to Your Body BEFORE You'd Even Notice"
+    }
+  ],
+  "thumbnail_ctr": [
+    {
+      "principle": "Single dominant focal subject with clear emotion or stakes",
+      "how": "One subject (the scenario's key scene/object/face) fills ~40-60% of the frame so it passes the postage-stamp test. If a face is used, show genuine surprise/intensity — never fake over-the-top shock, which erodes trust. Faces/clear emotion lift CTR ~30-35%."
+    },
+    {
+      "principle": "High contrast between subject and background",
+      "how": "Make the subject at least ~30% brighter or darker than its background; pair one saturated color against a dark/neutral backdrop. Add a subtle outline/glow so the subject never blends in at small sizes."
+    },
+    {
+      "principle": "Color that pops against YouTube's white/gray/red UI",
+      "how": "Use one dominant color plus one contrasting accent — not a rainbow. Favor warm reds/oranges/yellows for urgency on apocalyptic scenarios; choose colors that stand OUT from the UI."
+    },
+    {
+      "principle": "Rule-of-thirds composition with one clear anchor",
+      "how": "Place the subject's key element on a thirds intersection, not dead center; put text on the opposite third. Guide the eye to ONE anchor first — never multiple competing visuals."
+    },
+    {
+      "principle": "Mobile-first legibility",
+      "how": "Preview shrunk to postage-stamp size; if subject and text aren't instantly clear, simplify. Large bold sans-serif type; keep critical elements out of the bottom-right (duration stamp)."
+    },
+    {
+      "principle": "One idea per thumbnail (clutter reduction)",
+      "how": "One subject, one short text block, one accent. Minimalist designs tested ~18% higher CTR than cluttered ones. Blur/replace busy backgrounds so nothing competes with the focal point."
+    },
+    {
+      "principle": "Title-thumbnail synergy (no redundancy)",
+      "how": "Never repeat the title's words in the thumbnail. Title states the scenario/keyword; thumbnail shows the stake or a single curiosity word (e.g., 'GONE', 'WHY?'). Use 0-3 words max in thick high-contrast outlined sans-serif. Complementary pairings tested ~1-2 pts higher CTR than redundant ones."
+    },
+    {
+      "principle": "Consistent branding for at-a-glance recognition",
+      "how": "Repeatable style across uploads — recurring color scheme, font, text placement, small corner logo — so loyal viewers recognize your videos instantly, compounding CTR without clutter."
+    }
+  ],
+  "shorts": [
+    {
+      "tactic": "First-frame / 0-1s visual hook",
+      "how": "You have ~1.3-1.8s to stop a swipe — the literal first frame must communicate value. Open on the most arresting moment (the result/chaos/payoff), NOT a logo or slow build. Put a bold on-screen text statement on frame 1, start mid-action, and spike with a face/motion/contrast change. Cut all 'hey guys' preamble."
+    },
+    {
+      "tactic": "0-3s retention-curve defense",
+      "how": "The algorithm leans heaviest on watch-vs-swipe in the first 1-3s. Front-load a curiosity gap resolved only later ('wait for the end'), use a hard cut or zoom within 3s to reset attention, and promise the payoff verbally + textually. Target 75%+ view-through; if Viewed-vs-Swiped is under 50%, the first 1-2s is the problem."
+    },
+    {
+      "tactic": "Seamless loop construction",
+      "how": "Write ONE sentence that serves as both the ending and the opening so the replay is invisible, and match the final shot's framing/subject/audio to the first frame. Looped Shorts get rewatched 2-3x more, and since March 2025 each replay counts as a view and is weighted above first views. Keep it 15-30s so the loop comes back fast."
+    },
+    {
+      "tactic": "Big animated hard-coded captions",
+      "how": "Burn captions in (not auto-CC) with white text + black stroke, large font, and 1-3 word karaoke/pop animation synced to speech. Design so the Short is fully understandable with sound OFF for silent autoplay reach."
+    },
+    {
+      "tactic": "Controlled on-screen text density and safe zones",
+      "how": "Keep ~1-3 words per screen; never wall-of-text. Place captions ~30% up from the bottom. Keep critical text in the centered safe zone (~960x1160 of 1080x1920); avoid the right ~150px (buttons) and bottom ~450px (title/channel/expanded subscribe)."
+    },
+    {
+      "tactic": "Trending-audio leverage",
+      "how": "Pull audio from the Shorts trending picker early in its curve (not after saturation) so the Short can surface on the sound's aggregation page. Pair with on-beat match cuts; keep your voice/captions intelligible over it."
+    },
+    {
+      "tactic": "Minimize swipe-aways across the body",
+      "how": "Treat swipe-away rate as the #1 KPI. Change the visual every 2-3s (cut/zoom/B-roll/text pop) so there's never a static stretch. Remove dead air with tight cuts. End on a payoff or loop. A 20s Short at 90% beats a 2min Short at 30%."
+    },
+    {
+      "tactic": "Match length to natural rhythm",
+      "how": "Don't pad — end exactly when the payoff lands. What If hooks run ~15-30s (sweet spot ~25s, min 15s, max 60s). Roughly 57% of trending Shorts are under ~20s or near 60s. Cut everything that doesn't advance the hook-to-payoff arc."
+    },
+    {
+      "tactic": "Funnel to long-form (decoupled model)",
+      "how": "Treat each Short as a top-of-funnel ad (~74% of views from non-subscribers). Attach the specific long-form via the persistent in-Shorts link, tease the full payoff is in the linked video, and pin a comment with the CTA (descriptions are rarely opened in the feed). Clip 3-4 Shorts/week from best long-form moments. Do NOT expect Shorts virality to lift long-form — the models were decoupled in late 2025."
+    }
+  ],
+  "algorithm_signals": [
+    {
+      "signal": "Session watch time / session contribution (how much MORE YouTube the viewer watches after yours, weighted by satisfaction) — the single heaviest 2025-2026 signal",
+      "weight": 0.95,
+      "how_to_optimize": "End every video by handing the viewer their next watch: a tightly-themed end screen pointing to the single most-likely-to-continue episode, pinned series playlists that auto-chain, and an outro open loop ('next we test X'). Build series/seasons for suggested-to-suggested chaining. Never end by sending viewers off-platform. Pipeline: programmatically set end screens + add each upload to a topical playlist via the Data API at publish, and A/B which 'next video' link produces the longest downstream session.",
+      "how_to_measure": "True session contribution is NOT in the API. Proxy it: Analytics API reports/query with metrics=views,estimatedMinutesWatched,averageViewDuration and dimension=insightTrafficSourceType to see SUGGESTED + END_SCREEN traffic received and sent; dimension=insightTrafficSourceDetail filtered to END_SCREEN shows which downstream videos you feed. Trend estimatedMinutesWatched per session-starting video as the target."
+    },
+    {
+      "signal": "Satisfaction (surveys + post-watch 'was this worth your time') — the dominant 2025-2026 lens; watch time is weighted by satisfaction",
+      "weight": 0.92,
+      "how_to_optimize": "Deliver on the title/thumbnail promise within the first 15-30s (no clickbait gap) so the post-watch survey skews positive. Cut filler to keep value-per-minute high (short + satisfying now beats long + unsatisfying). Land an explicit positive payoff near the end since satisfaction is sampled after the watch. Pipeline: run a title/thumbnail-vs-script 'promise alignment' check before publishing.",
+      "how_to_measure": "Survey scores are NOT in the API. Use proxies: averageViewPercentage and the audience-retention report (metrics=audienceWatchRatio/relativeRetentionPerformance, dimension=elapsedVideoTimeRatio) to confirm viewers reach the payoff, plus likes-per-view, dislikes-per-view, and returning-viewer trend. Rising AVP + rising returning viewers = satisfaction trending up."
+    },
+    {
+      "signal": "Average view duration / % viewed (audience retention)",
+      "weight": 0.85,
+      "how_to_optimize": "Engineer the first 30s: cold-open the payoff, restate the promise, kill the slow intro. Insert pattern interrupts every ~20-40s at retention dips. Match length to substance — trim to where retention falls off rather than padding. Pipeline: auto-generate retention-dip timestamps 48h post-publish and feed them into the editing template for the next iteration.",
+      "how_to_measure": "Analytics API reports/query metrics=averageViewDuration,averageViewPercentage per video; for the curve use dimension=elapsedVideoTimeRatio with metrics=audienceWatchRatio,relativeRetentionPerformance. Track the 30-second absolute-retention number as the primary KPI (aim 75%+)."
+    },
+    {
+      "signal": "Click-through rate (thumbnail+title), cold-impression CTR amplified, subscriber CTR discounted",
+      "weight": 0.8,
+      "how_to_optimize": "Systematically A/B via Studio Test & Compare (up to 3 thumbnails/titles, runs up to 14 days; change only ONE variable; need ~5,000 impressions/variant; prioritize high-impression low-CTR videos). NOTE Test & Compare picks the winner by SHARE OF WATCH TIME, not raw CTR — so a high-CTR thumbnail that tanks retention loses; optimize for click AND stick. Design for the cold Browse feed: one focal subject, high contrast, phone-readable, curiosity-gap title the video pays off. Never lift CTR with clickbait.",
+      "how_to_measure": "Impression CTR is NOT in the Analytics/Reporting API (its clickThroughRate refers to cards). Export Studio's 'Impressions CTR' CSV, or proxy via views from insightTrafficSourceType=BROWSE/SUGGESTED. Use Test & Compare results as ground truth. Benchmark >4-5% search, >3% browse; ~6-10% average grows fast — never sacrifice retention to chase it."
+    },
+    {
+      "signal": "Velocity in first hour / first 24-48h (the seed test to ~10-100 lookalike + subscriber viewers)",
+      "weight": 0.78,
+      "how_to_optimize": "Publish at the audience's peak-online hour so the seed pool reacts fast. Notify the warm list (subscribers, Community post, end screens of recent videos). Prime + pin an early question comment and reply immediately to spike comment velocity (brings viewers back = session signal). Seed first-hour shares. Pipeline: auto-publish + auto Community-post + comment-reply windows aligned to peak hour; iterate the hook if 1h retention is below threshold.",
+      "how_to_measure": "Analytics API reports/query startDate=endDate=publish day, metrics=views,estimatedMinutesWatched,averageViewPercentage,likes,comments,shares filtered to videoId, polled hourly for 24-48h. Compare the first-hour views/retention to the channel's rolling median for that slot; dimension=insightTrafficSourceType shows when BROWSE/SUGGESTED kicks in."
+    },
+    {
+      "signal": "Shorts-specific: swipe-away vs watched in first 1-3s + watch-through/replay rate (separate model, decoupled from long-form late 2025)",
+      "weight": 0.7,
+      "how_to_optimize": "Stop the swipe in the first 1-3s with a visual/verbal hook and immediate motion; no slow intros. Build a seamless loop so the ending feeds the start (each replay = another view since March 2025 and a strong satisfaction signal). Keep it short enough for >100% watch-through; engineer a shareable beat. Pipeline: auto-cut the first second to the strongest frame, auto-build the loop, A/B hooks against swipe-away.",
+      "how_to_measure": "Swipe-away is NOT in the API. Use averageViewPercentage (can exceed 100% on loops = replay signal) and audienceWatchRatio at elapsedVideoTimeRatio=0 to infer first-second drop-off; track metrics=shares and hourly views growth. First-second retention is the swipe-away proxy."
+    },
+    {
+      "signal": "Comments / shares / likes (comments and shares weighted high; likes down-weighted in 2026)",
+      "weight": 0.55,
+      "how_to_optimize": "Ask one specific, easy-to-answer question to drive COMMENTS (highest weight here) and reply fast to compound velocity. Engineer SHARES with a 'show a friend' moment or screenshot-worthy frame. Use a like-prompt only at the value peak. Ask for only ONE primary action per video to avoid decision paralysis. Pipeline: auto-pin a question comment on publish, auto-reply to early comments, template a shareable quote/stat card per video.",
+      "how_to_measure": "Analytics API metrics=likes,dislikes,comments,shares per video; shares by dimension=sharingService. Track comments-per-view and shares-per-view (normalized by views), not raw counts."
+    },
+    {
+      "signal": "Returning viewers (repeat watchers — core loyalty/satisfaction proxy)",
+      "weight": 0.5,
+      "how_to_optimize": "Build a recurring series people return for (fixed slot, recurring 'What If' naming, cliffhangers). Use end screens + playlists to convert one-off viewers into multi-video sessions and next-day returns. Consistent cadence (2 long-form + 3-4 Shorts/week) trains the habit. Pipeline: tag every upload into a series playlist on a fixed schedule; track cohort return rate per format.",
+      "how_to_measure": "Analytics API dimension=newReturningViewers (NEW/RETURNING) with metrics=views,estimatedMinutesWatched per video or period. Rising RETURNING share = loyalty trending up."
+    },
+    {
+      "signal": "Negative feedback ('Not interested' / 'Don't recommend channel' / dislikes) — suppresses reach",
+      "weight": 0.4,
+      "how_to_optimize": "Avoid the triggers: misleading thumbnails/titles, wrong-audience targeting, repetitive low-value uploads, over-broad metadata. Keep targeting tight so impressions go to people who want it. Pipeline: monitor dislike-rate and a sudden BROWSE-impression drop as the 'getting buried' alarm; pause/iterate any format whose negative-feedback proxy spikes.",
+      "how_to_measure": "'Not interested' counts are NOT exposed. Proxies: dislikes-per-view (Data API on own videos), a falling RETURNING share, and a sharp drop in BROWSE/SUGGESTED views (dimension=insightTrafficSourceType). Watch subscribersLost as a co-indicator."
+    },
+    {
+      "signal": "Subscribers gained (conversion/quality signal, NOT a primary ranking input; count barely matters in 2025-2026)",
+      "weight": 0.35,
+      "how_to_optimize": "Put a contextual subscribe ask at the value peak (not the cold open), reinforce with an end-screen subscribe element, and make the value-prop explicit ('subscribe for a new what-if every Tuesday & Friday'). Pipeline: auto-insert end-screen subscribe element on every upload; A/B ask placement against subs-gained-per-view.",
+      "how_to_measure": "Analytics API metrics=subscribersGained,subscribersLost per video; dimension=subscribedStatus to split watch behavior. Optimize subscribersGained-per-1000-views, not raw gains."
+    }
+  ],
+  "script_structure": {
+    "long": [
+      "0-3s COLD OPEN: state the What If scenario plainly + cut to an AI proof-image within 2s. Zero preamble. Tease the most shocking downstream consequence without resolving it. Hook fully landed by 2.5-3s.",
+      "3-8s LIGHT SUB SEED: one-sentence subscribe mention tied to the promise ('subscribe for a new what-if every Tuesday & Friday — let's get into it').",
+      "8-30s SECOND HOOK / RE-HOOK at the 20-35s mark: restate the stakes, tease the biggest payoff still coming so it 'feels like the video starts now.' Keep first-30s retention 75%+.",
+      "30s-min8 BODY in but/therefore consequence chains: each beat 'X happens, BUT then Y, THEREFORE Z.' Micro-payoff every 20-40s; always keep at least one open loop live; pattern interrupt every 30-40s; visual change every 15-25s; 160 WPM.",
+      "MIDROLL VALUE PEAK: place the ONE primary CTA here (like at a wow-consequence + visual animation; contextual subscribe ask; a 'send this to someone who...' share nudge). Never in the first 10s or final 30s.",
+      "MIN8+ BIGGEST PAYOFF: deliver the single most shocking consequence (loyalty/AVD compounds after minute 8). Drop music 1-2s before the reveal.",
+      "FINAL DEBATE PROMPT: two-sided 'Team A vs Team B' question on the scenario's outcome to stack comments.",
+      "OUTRO under 10s: open a loop to the next episode at the emotional high (no recap — recaps trigger drop-off), point to the SERIES PLAYLIST end screen for autoplay, end-screen subscribe element. Auto-add upload to its series playlist via Data API."
+    ],
+    "short": [
+      "0-1s FIRST FRAME: most arresting moment (result/chaos/payoff) + bold on-screen text on frame 1. No logo, no 'hey guys'. Start mid-action.",
+      "1-3s CURIOSITY GAP: front-load an open loop resolved only later ('wait for the end'); hard cut or zoom to reset attention. Defend 75%+ view-through.",
+      "3s-60% BODY: deliver the What If chain in tight beats; burned-in 1-3 word karaoke captions in the centered safe zone; visual change every 2-3s; remove all dead air. Single re-hook if over ~25s.",
+      "~60-70% CORE PAYOFF lands, then a final button.",
+      "LAST LINE = FIRST LINE: write one sentence that doubles as ending and opening; match final frame composition/subject/audio to the first frame for an invisible seamless loop.",
+      "CTA: bait a comment ('which one are you / which scenario next'); persistent in-Shorts link to the matching long-form; pin a comment with the long-form CTA. Length 15-30s, end exactly when the payoff lands."
+    ]
+  },
+  "pacing": {
+    "target_words_per_minute": 160,
+    "wpm_range": "150-170",
+    "slow_to_on_key_sentence_wpm": "130-150",
+    "long_form_target_minutes": "8-12",
+    "long_form_biggest_payoff_after_minute": 8,
+    "long_scene_seconds_max": 40,
+    "long_form_visual_change_seconds": "15-25",
+    "hook_visual_change_seconds": "1.5-2",
+    "short_scene_seconds": 2,
+    "shorts_length_seconds": "15-30 (sweet spot 25, min 15, max 60)",
+    "max_dead_air_seconds": 0.5,
+    "dramatic_pause_seconds_max": "1-2",
+    "music_db_under_voice": "15-25",
+    "music_duck_before_reveal_seconds": "1-2",
+    "outro_seconds_max": 10,
+    "pattern_interrupt_first_within_seconds": 5,
+    "pattern_interrupt_cadence_seconds": "30-40",
+    "open_loop_rule": "keep at least 1 live at all times; open a new loop before each payoff",
+    "micro_payoff_cadence_seconds": "20-40",
+    "cadence_per_week": "2 long-form (8-12 min) + 3-4 Shorts",
+    "thumbnail_text_words_max": 3,
+    "title_chars_target": "45-60 (front-load keyword in first ~45)",
+    "shorts_title_chars_max": 40,
+    "title_power_words": [
+      "Secret",
+      "Hidden",
+      "Shocking",
+      "Surprising",
+      "Nobody",
+      "Truth",
+      "Instantly",
+      "Never",
+      "Only",
+      "Stop",
+      "Banned",
+      "Exposed",
+      "Now"
+    ],
+    "thumbnail_subject_frame_fill_pct": "40-60",
+    "thumbnail_subject_bg_contrast_pct": "30+"
+  },
+  "first_hour_strategy": [
+    "Publish at the audience's peak-online hour (from 'when your viewers are online') so the subscriber seed pool reacts immediately and concentrates early CTR.",
+    "Notify warm audiences in the first minutes: subscribers/notification bell, a Community post, and end screens of recent videos — this maximizes the ~10-100-viewer seed-test success rate.",
+    "Optimize the thumbnail/title for COLD Browse impressions, not just subscribers; queue Studio Test & Compare with 3 thumbnail variants (winner is chosen by watch-time share, so optimize click AND stick).",
+    "Front-load retention: cold-open the payoff in the first 15-30s so first-hour averageViewPercentage stays high through the test window.",
+    "Prime and pin a debate/question comment and reply to every early comment fast — comment velocity is high-weight and replies pull viewers back, boosting session time.",
+    "Engineer first-hour shares with a screenshot-worthy frame or 'send this to someone who...' beat.",
+    "Chain the next watch immediately via end screen + auto-added series playlist so first-hour viewers extend the session into your other videos.",
+    "Poll the first 24-48h hourly via the Analytics API (views, averageViewPercentage, comments, shares, traffic source) and compare to the channel's rolling median for that slot to confirm BROWSE/SUGGESTED is picking it up.",
+    "Do NOT chase raw clicks with clickbait — first-hour satisfaction/retention determines whether the algorithm expands reach over the next 7-14 days."
+  ],
+  "mistakes_to_avoid": [
+    "Clickbait gap: title/thumbnail promise the video doesn't deliver — spikes CTR but tanks satisfaction surveys and retention, which now dominate ranking, so reach collapses after the seed test.",
+    "Slow intros / branding before value — kills first-30s retention and gets Shorts swiped away in the first 1-3s.",
+    "Ending by sending viewers OFF-platform ('go to my site now, bye') — destroys session contribution, the single heaviest 2025-2026 signal.",
+    "Padding length for the dead 'longer = more watch time' myth — long videos with low satisfaction lose to short videos with high satisfaction.",
+    "Optimizing the same video for Browse, Search, AND Suggested at once — they use different models; over-broad metadata surfaces you to uninterested viewers and triggers 'Not interested'/swipe-away suppression.",
+    "Chasing subscriber count as if it boosts ranking — it barely matters in 2025-2026; uninterested subscribers who don't watch actually hurt early signals.",
+    "Expecting viral Shorts to lift long-form — the Shorts model was decoupled from long-form recommendations in late 2025; treat Shorts purely as a discovery/subscriber funnel.",
+    "Treating likes as the key engagement metric — likes are down-weighted in 2026; comments and shares carry far more signal.",
+    "No 'next video' path (no end screens, no series playlists) — wastes the session-extension opportunity the algorithm rewards most.",
+    "Stacking multiple CTAs ('like, comment, share, subscribe, ring the bell') — decision paralysis tanks all of them; ask for ONE primary action per video.",
+    "Generic comment prompts ('what do you think?') — get silence; use a specific, narrow, two-sided debate question instead.",
+    "Putting the CTA in the first 10s (cold) or final 30s (where retention already collapses) instead of at the mid-video value peak.",
+    "Wall-of-text or bottom-edge captions on Shorts — keep 1-3 words per screen, ~30% up from the bottom, clear of the right-side buttons and bottom UI band.",
+    "Recapping in the outro — signals 'it's over' and causes the final-30s drop-off; keep delivering value or open a loop instead.",
+    "For this niche specifically: drifting into recent real crimes, medical/financial advice, or copyrighted footage — defeats the whole reason the What If niche dodges 2026 demonetization and copyright friction.",
+    "Duplicating the title's words in the thumbnail text — wastes the 1+1=3 synergy; the thumbnail must add NEW emotional/curiosity information (0-3 words max).",
+    "Ignoring early negative-feedback proxies — a sudden BROWSE/SUGGESTED traffic drop or rising dislike/unsubscribe rate signals suppression; iterate the format instead of repeating it.",
+    "Buying/faking early engagement — non-genuine velocity produces poor retention, so the algorithm de-ranks once it samples real-viewer behavior."
+  ]
+}

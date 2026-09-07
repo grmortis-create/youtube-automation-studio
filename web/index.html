@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Studio — YouTube Automation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;550;600;650;680;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/studio.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%238b6cff'/%3E%3Cpath d='M38 30l32 20-32 20z' fill='%23fff'/%3E%3C/svg%3E" />
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ── Topbar ─────────────────────────────────────────────── -->
+  <header id="topbar">
+    <div class="brand">
+      <div class="brand-mark">▶</div>
+      <div>
+        <div class="brand-name">Studio</div>
+        <div class="brand-sub">YouTube automation</div>
+      </div>
+    </div>
+
+    <nav class="nav" id="nav">
+      <button class="nav-item" data-route="home">Home</button>
+      <button class="nav-item" data-route="create">Create</button>
+      <button class="nav-item" data-route="library">Library</button>
+      <button class="nav-item" data-route="publish">Publish</button>
+      <button class="nav-item" data-route="settings">Settings</button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="brain" id="brain" title="Which AI is answering right now">
+        <span class="brain-dot"></span><span id="brain-text">checking…</span>
+      </div>
+      <button class="btn btn-ai btn-sm" id="dock-toggle">✦ Co-pilot</button>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────────── -->
+  <main id="main">
+
+    <!-- HOME ------------------------------------------------- -->
+    <section class="view" data-view="home">
+      <div class="composer">
+        <div class="composer-title">What are we making?</div>
+        <div class="composer-sub">Describe the video. The studio researches it, writes it, and pauses so you can read the script before it spends time on the rest.</div>
+        <textarea class="composer-input" id="home-idea" rows="2"
+          placeholder="e.g. What really happens in the first 60 seconds of a black hole encounter"></textarea>
+        <div class="composer-row">
+          <select class="select" id="home-channel" style="max-width:280px"></select>
+          <select class="select" id="home-fmt" style="max-width:170px">
+            <option value="long">Long-form</option>
+            <option value="short">Short</option>
+          </select>
+          <div class="spacer"></div>
+          <button class="btn btn-ai" id="home-ideas">✦ Give me ideas</button>
+          <button class="btn btn-primary btn-lg" id="home-go">Write the script →</button>
+        </div>
+      </div>
+
+      <div class="section-label">Right now</div>
+      <div class="grid grid-4" id="home-kpis"></div>
+
+      <div class="grid grid-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">In the studio</div>
+            <div class="spacer"></div>
+            <span class="tiny muted" id="home-jobs-count"></span>
+          </div>
+          <div id="home-jobs" class="col"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Needs you</div>
+            <div class="spacer"></div>
+            <button class="btn btn-ghost btn-sm" data-goto="library">Open library</button>
+          </div>
+          <div id="home-attention" class="col"></div>
+        </div>
+      </div>
+
+      <div class="section-label">Recent work</div>
+      <div class="grid grid-3" id="home-recent"></div>
+    </section>
+
+    <!-- CREATE ----------------------------------------------- -->
+    <section class="view" data-view="create">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Create</div>
+          <div class="page-sub">Build one video step by step, or hand a batch to autopilot.</div>
+        </div>
+      </div>
+      <div class="tabs" id="create-tabs">
+        <button class="tab active" data-ctab="single">One video</button>
+        <button class="tab" data-ctab="ideas">Idea board</button>
+        <button class="tab" data-ctab="auto">Autopilot</button>
+      </div>
+      <div id="create-panel"></div>
+    </section>
+
+    <!-- WORKBENCH -------------------------------------------- -->
+    <section class="view" data-view="workbench">
+      <div id="wb-root"></div>
+    </section>
+
+    <!-- LIBRARY ---------------------------------------------- -->
+    <section class="view" data-view="library">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Library</div>
+          <div class="page-sub">Every video and every channel.</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="page-actions">
+          <select class="select" id="lib-channel" style="min-width:200px"></select>
+          <select class="select" id="lib-status" style="min-width:150px"></select>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-ltab="videos">Videos</button>
+        <button class="tab" data-ltab="channels">Channels</button>
+      </div>
+      <div id="lib-panel"></div>
+    </section>
+
+    <!-- PUBLISH ---------------------------------------------- -->
+    <section class="view" data-view="publish">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Publish</div>
+          <div class="page-sub">Approve, schedule and send finished videos out.</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="page-actions">
+          <a class="btn btn-ghost" href="/classic#publish" target="_blank">Social tools ↗</a>
+        </div>
+      </div>
+      <div id="pub-panel"></div>
+    </section>
+
+    <!-- SETTINGS --------------------------------------------- -->
+    <section class="view" data-view="settings">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Settings</div>
+          <div class="page-sub">Which AIs run the studio, and how much it may do alone.</div>
+        </div>
+        <div class="spacer"></div>
+        <div class="page-actions">
+          <a class="btn btn-ghost" href="/classic#settings" target="_blank">Advanced panel ↗</a>
+        </div>
+      </div>
+      <div id="set-panel"></div>
+    </section>
+
+  </main>
+
+  <!-- ── Co-pilot dock ──────────────────────────────────────── -->
+  <aside id="dock">
+    <div class="dock-head">
+      <div class="dock-title">✦ Co-pilot</div>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost btn-sm" id="dock-clear" title="Start a new conversation">New</button>
+      <button class="btn btn-ghost btn-sm" id="dock-close" title="Close">✕</button>
+    </div>
+    <div class="dock-body" id="dock-body"></div>
+    <div class="dock-foot">
+      <div class="dock-suggest" id="dock-suggest"></div>
+      <div class="dock-input">
+        <textarea class="textarea" id="dock-text" rows="1" placeholder="Ask it to build or change something…"></textarea>
+        <button class="btn btn-primary" id="dock-send">Send</button>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div id="toasts"></div>
+<div id="modal-back"><div class="modal" id="modal"></div></div>
+
+<script src="/static/js/core.js"></script>
+<script src="/static/js/copilot.js"></script>
+<script src="/static/js/home.js"></script>
+<script src="/static/js/create.js"></script>
+<script src="/static/js/workbench.js"></script>
+<script src="/static/js/library.js"></script>
+<script src="/static/js/publish.js"></script>
+<script src="/static/js/settings.js"></script>
+<script src="/static/js/main.js"></script>
+</body>
+</html>

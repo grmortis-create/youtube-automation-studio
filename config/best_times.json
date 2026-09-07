@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "timezone": "America/New_York",
+    "source": "Buffer 2026 (52M+ posts, incl. 7.1M TikTok / 9.6M IG / 1.8M YouTube), Sprout Social 2026 (~2B engagements), Hootsuite, Later (975K Reels)",
+    "note": "Windows are in LOCAL AUDIENCE TIME anchored to US Eastern. Validate against native analytics (YouTube Studio / TikTok Studio / IG Insights / Meta Business Suite) after 2-3 weeks and aim to satisfy 60-70% of your audience.",
+    "updated": "2026-07-01"
+  },
+  "platforms": {
+    "youtube": [
+      {"day": "Fri", "start_hour": 16, "end_hour": 19, "score": 95},
+      {"day": "Sat", "start_hour": 15, "end_hour": 18, "score": 90},
+      {"day": "Thu", "start_hour": 18, "end_hour": 21, "score": 88},
+      {"day": "Sun", "start_hour": 15, "end_hour": 17, "score": 85},
+      {"day": "Sat", "start_hour": 9, "end_hour": 10, "score": 78}
+    ],
+    "tiktok": [
+      {"day": "Sun", "start_hour": 9, "end_hour": 11, "score": 92},
+      {"day": "Wed", "start_hour": 13, "end_hour": 18, "score": 90},
+      {"day": "Tue", "start_hour": 14, "end_hour": 18, "score": 88},
+      {"day": "Mon", "start_hour": 13, "end_hour": 17, "score": 86},
+      {"day": "Thu", "start_hour": 14, "end_hour": 18, "score": 85},
+      {"day": "Sat", "start_hour": 9, "end_hour": 12, "score": 84}
+    ],
+    "instagram": [
+      {"day": "Wed", "start_hour": 12, "end_hour": 15, "score": 93},
+      {"day": "Tue", "start_hour": 13, "end_hour": 19, "score": 90},
+      {"day": "Thu", "start_hour": 9, "end_hour": 14, "score": 88},
+      {"day": "Mon", "start_hour": 14, "end_hour": 16, "score": 80},
+      {"day": "Wed", "start_hour": 18, "end_hour": 21, "score": 78}
+    ],
+    "facebook": [
+      {"day": "Thu", "start_hour": 9, "end_hour": 14, "score": 92},
+      {"day": "Wed", "start_hour": 12, "end_hour": 16, "score": 90},
+      {"day": "Tue", "start_hour": 12, "end_hour": 16, "score": 86},
+      {"day": "Thu", "start_hour": 18, "end_hour": 21, "score": 82},
+      {"day": "Mon", "start_hour": 12, "end_hour": 13, "score": 78}
+    ]
+  }
+}

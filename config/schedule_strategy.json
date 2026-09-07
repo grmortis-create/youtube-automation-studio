@@ -1,0 +1,16 @@
+{
+  "timezone": "America/New_York",
+  "best_days": ["Wed", "Thu", "Fri", "Sun"],
+  "best_hours": [14, 15, 16],
+  "why": "Publishing 2-4pm US Eastern (researched, 2026) gives YouTube 2-3 hours to index and build momentum before the 6-10pm ET US prime-time surge, while simultaneously landing in the 7-10pm evening window across the UK/EU. That single slot captures the highest-CPM audiences (US, UK, CA, AU, DE) at once. Wed-Fri see the highest median engagement and Sunday is a strong binge day. First-24-48h engagement velocity directly drives reach and CPM, so this slot maximises the early surge.",
+  "shorts": {
+    "best_days": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "best_hours": [11, 12, 19, 20],
+    "note": "Shorts and long-form now perform best at DIFFERENT times — post Shorts midday or evening, on a separate schedule from long-form, as a top-of-funnel discovery layer."
+  },
+  "sources": [
+    "https://recurpost.com/blog/best-time-to-post-on-youtube/",
+    "https://www.socialpilot.co/insights/best-time-to-post-on-youtube",
+    "https://quickframe.com/blog/best-time-to-post-on-youtube"
+  ]
+}

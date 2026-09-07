@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# App data / secrets
+data/db.sqlite*
+data/outputs/*
+data/assets/*
+data/voices/*
+data/thumbnails/*
+data/music/*
+data/logs/*
+data/research/*
+!data/**/.gitkeep
+config/settings.yaml
+config/client_secret.json
+config/token.json
+.env
+
+# Misc
+graphify-out/
+*.log
+.DS_Store
+
+# Studio scratch
+.studio-uploads/
+data/clips/*
+data/exports/*
+data/copilot/*

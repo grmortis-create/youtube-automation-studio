@@ -1,0 +1,123 @@
+{
+  "channel_name": {
+    "best": "Veil of the Unknown",
+    "handle": "@veiloftheunknown",
+    "tagline": "Lift the veil on everything they can't explain.",
+    "alternatives": [
+      {
+        "name": "The Unexplained Hour",
+        "handle": "@theunexplainedhour",
+        "why": "Leads with the top-volume keyword 'Unexplained' and frames long-form, sit-back ASMR-doc episodes. Broad by definition, clean and brandable, low taken-risk."
+      },
+      {
+        "name": "Unexplained After Dark",
+        "handle": "@unexplainedafterdark",
+        "why": "Pairs the top keyword 'Unexplained' with the nighttime/eerie 'After Dark' mood, signaling a binge-at-night brand. Very broad and discoverable, no matching channel found."
+      },
+      {
+        "name": "Lights Out Mysteries",
+        "handle": "@lightsoutmysteries",
+        "why": "'Lights Out' cues the watch-in-the-dark ASMR ritual; 'Mysteries' is a core SEO keyword covering every subtopic. Thumbnail-friendly and memorable, low taken-risk."
+      },
+      {
+        "name": "The Quiet Unknown",
+        "handle": "@thequietunknown",
+        "why": "'Quiet' evokes the hushed ASMR narration while 'Unknown' carries SEO and breadth. Distinctive and poetic with fewer copycats, low taken-risk."
+      }
+    ]
+  },
+  "channel_about": "Veil of the Unknown is your home for real paranormal stories, true ghost encounters, and the most disturbing unexplained mysteries on the internet — investigated, researched, and retold. Every video dives into documented cases of hauntings, cryptids, UFO and UAP sightings, missing persons, and supernatural events science still can't explain. New haunted cases, cryptids, and dark unsolved mysteries every week — subscribe and turn on notifications, because the truth is stranger (and darker) than you think.",
+  "channel_keywords": [
+    "paranormal",
+    "true scary stories",
+    "real ghost stories",
+    "unexplained mysteries",
+    "ghost hunting",
+    "haunted places",
+    "real paranormal",
+    "supernatural",
+    "abandoned places",
+    "scary stories at 3am"
+  ],
+  "title_patterns": [
+    "Curiosity gap (answer exists, only the video closes it): 'Paranormal Cases Science STILL Can't Explain (Real Footage)'",
+    "Specific number + listicle for credibility/bingeability: '5 True Ghost Encounters That Were Caught on Camera'",
+    "'What really happened' unsolved framing: 'What Really Happened at This Abandoned Asylum...'",
+    "Evidence/proof hook with a hard detail: 'The 911 Call That Proved the House Was Haunted'",
+    "Ritual + 3AM trigger word + cliffhanger: 'He Used a Ouija Board at 3AM — Then This Happened'",
+    "Cryptid/location named + caught-on-camera proof: 'The Mothman Sighting Caught on Camera in Point Pleasant'"
+  ],
+  "description_template": "{TITLE}\n\n{HOOK}\n\n▶ Subscribe for new unexplained mysteries every week: {CTA}\n\nIn this episode of {CHANNEL_NAME}, we investigate documented paranormal cases, real ghost encounters, and unexplained phenomena science still can't explain — weaving deep research, eyewitness accounts, and atmospheric storytelling. Naming the real locations, years, and people behind each case so you can decide for yourself: believer, skeptic, or just here at 3AM.\n\n⏱ CHAPTERS\n{CHAPTERS}\n\nKeywords: {KEYWORDS}\n\n{HASHTAGS}\n\n⚠ Disclaimer: This video is for entertainment and educational purposes. Cases are based on documented reports and eyewitness accounts; some details remain unverified and theories are presented for discussion, not as established fact.",
+  "description_example": "The Mothman Sighting Caught on Camera in Point Pleasant\n\nIn 1966, the people of Point Pleasant, West Virginia started seeing a winged figure with glowing red eyes — and thirteen months later, the Silver Bridge collapsed. What did they really see?\n\n▶ Subscribe for new unexplained mysteries every week: https://youtube.com/@veiloftheunknown?sub_confirmation=1\n\nIn this episode of Veil of the Unknown, we investigate documented paranormal cases, real ghost encounters, and unexplained phenomena science still can't explain — weaving deep research, eyewitness accounts, and atmospheric storytelling. Naming the real locations, years, and people behind each case so you can decide for yourself: believer, skeptic, or just here at 3AM.\n\n⏱ CHAPTERS\n0:00 The Night the Lights Went Out — 1966\n2:15 First Mothman Sightings in Point Pleasant\n7:40 The Silver Bridge Collapse Connection\n13:05 Eyewitness Accounts and the TNT Area\n18:30 What Science Still Can't Explain\n\nKeywords: mothman sightings, point pleasant, cryptid caught on camera, unexplained mysteries, real paranormal, true scary stories\n\n#paranormal #truescarystories #cryptid #unexplained #mothman\n\n⚠ Disclaimer: This video is for entertainment and educational purposes. Cases are based on documented reports and eyewitness accounts; some details remain unverified and theories are presented for discussion, not as established fact.",
+  "evergreen_tags": [
+    "paranormal",
+    "unexplained",
+    "unexplained mysteries",
+    "cryptid",
+    "cryptids",
+    "ufo",
+    "uap",
+    "aliens",
+    "ancient mysteries",
+    "true scary stories",
+    "haunted",
+    "supernatural",
+    "ufo sighting",
+    "ufo caught on camera",
+    "alien encounter",
+    "ufo disclosure",
+    "bigfoot",
+    "bigfoot sighting",
+    "dogman",
+    "mothman",
+    "loch ness monster",
+    "skinwalker",
+    "skinwalker ranch",
+    "wendigo",
+    "ghost sightings",
+    "real ghost caught on camera",
+    "haunted places",
+    "missing 411",
+    "national park disappearances",
+    "ancient aliens",
+    "lost civilization",
+    "unsolved mystery",
+    "caught on camera",
+    "scary videos",
+    "creepy",
+    "real paranormal activity",
+    "unexplained phenomena",
+    "mysteries of the world",
+    "things science cant explain",
+    "veil of the unknown"
+  ],
+  "hashtags": [
+    "#paranormal",
+    "#truescarystories",
+    "#ghosthunting",
+    "#hauntedplaces",
+    "#unexplained"
+  ],
+  "tag_rules": [
+    "Keep total tags within ~200–300 characters (roughly 12–18 tags); don't fill the 500-char budget — stuffing dilutes relevance and does not help.",
+    "Order most-important-first: Tag 1 = the exact-match target keyword/phrase that mirrors the video title.",
+    "Follow the mix per video: 1–2 exact-match (first), 3–5 specific/close variations + misspellings, 4–6 long-tail phrases, 2–4 broad category anchors, 1–2 fixed branded tags.",
+    "Favor multi-word natural-language phrases ('ufo sighting caught on camera') over bare single words; keep a few single-word category anchors as context only.",
+    "Always include the branded tag 'veil of the unknown' on every video (add a series tag if one exists).",
+    "Every tag must be genuinely true to the content — YouTube's 2026 AI ignores or penalizes irrelevant tags.",
+    "Keep each tag under ~30 characters and use colons/commas correctly; include misspelling pairs (mothman/moth man, dogman/dog man, skinwalker ranch/sky walker ranch, ufo/uap, cryptid/cryptids) when relevant.",
+    "Tags are a minor support signal in 2026 — spend under 2 minutes here and invest the saved time in the thumbnail."
+  ],
+  "description_rules": [
+    "Front-load the exact-match primary keyword in the first sentence (ideally first 5 words) to mirror the title — the first ~200 characters are fully visible on all devices and indexed heaviest.",
+    "Line 1 = keyword + the promise; Line 2 = the open-loop curiosity hook (the unanswered question). Write it as a chilling teaser for a human, never a tag dump.",
+    "Never open with 'Welcome back' or 'Don't forget to subscribe' — that is the costliest mistake in the niche.",
+    "Place one primary CTA and one primary link immediately after the hook, within the first ~200 characters when possible.",
+    "Write 200–300 words of genuine context describing scope — name real locations, years, and people (entities feed both YouTube and LLM/AI Overview discovery).",
+    "Repeat the primary keyword no more than 2–3 times total; reward semantic completeness over repetition.",
+    "Chapters: first timestamp MUST be 0:00 with no text before it, at least 3 chapters in ascending order, each ≥ 10 seconds; use M:SS under an hour and H:MM:SS past 60 min, colons not commas.",
+    "Name chapters with keywords, not 'Intro/Part 1' — chapter titles render as H2 Key Moments and earn extra Search impressions.",
+    "Use 3–5 hashtags (YouTube shows the first 3 above the title); pin the core set channel-wide and rotate the 4th/5th to match each episode.",
+    "Close with a short entertainment/educational disclaimer noting cases are based on documented reports and some details remain unverified."
+  ]
+}
