@@ -239,19 +239,56 @@ def _runway_generate(prompt, out_path, duration, size) -> str | None:
 
 
 # ── dispatch tables ──────────────────────────────────────────────────────
-_ANIMATE = {"fal": _fal_animate, "replicate": _replicate_animate, "runway": _runway_animate}
-_GENERATE = {"fal": _fal_generate, "replicate": _replicate_generate, "runway": _runway_generate}
+# ── MiniMax H3 (local, via ComfyUI) ──────────────────────────────────────
+# H3 runs on this machine's own GPU instead of a hosted API, so it costs nothing
+# per second and never leaves the building. It is also far slower than the cloud
+# providers on an 8 GB card, which is why it is opt-in rather than first in the
+# default priority list. See app/services/comfy_h3.py.
+def _h3_animate(image_path: str, out_path: str, prompt: str, duration: float, size) -> str | None:
+    from ..services import comfy_h3
+    return comfy_h3.animate(image_path, out_path, prompt, duration, size)
+
+
+def _h3_generate(prompt: str, out_path: str, duration: float, size) -> str | None:
+    from ..services import comfy_h3
+    return comfy_h3.text_to_video(prompt, out_path, duration, size)
+
+
+def _h3_ready() -> bool:
+    """Cheap enough to call on every availability check: it only reads settings."""
+    try:
+        from ..services import comfy_h3
+        return comfy_h3.enabled()
+    except Exception:  # noqa: BLE001
+        return False
+
+
+_ANIMATE = {"fal": _fal_animate, "replicate": _replicate_animate, "runway": _runway_animate,
+            "minimax_h3": _h3_animate}
+_GENERATE = {"fal": _fal_generate, "replicate": _replicate_generate, "runway": _runway_generate,
+             "minimax_h3": _h3_generate}
+
+
+_DEFAULT_PRIORITY = ["fal", "replicate", "runway", "minimax_h3"]
 
 
 def _priority() -> list[str]:
-    pri = settings.get("ai_video_priority", ["fal", "replicate", "runway"])
-    return list(pri) if isinstance(pri, (list, tuple)) else ["fal", "replicate", "runway"]
+    pri = settings.get("ai_video_priority", _DEFAULT_PRIORITY)
+    pri = list(pri) if isinstance(pri, (list, tuple)) else list(_DEFAULT_PRIORITY)
+    # A local backend that is switched on should still be reachable even if an
+    # older settings file predates it and never lists it.
+    if "minimax_h3" not in pri and _h3_ready():
+        pri.append("minimax_h3")
+    return pri
 
 
 # ── public API ───────────────────────────────────────────────────────────
 def available() -> bool:
     if not settings.get("ai_video_enabled", True):
         return False
+    # A local model needs no key, so key presence is no longer the whole test.
+    if _h3_ready():
+        return True
     return bool(settings.key("fal") or settings.key("replicate") or settings.key("runway"))
 
 
@@ -324,8 +361,10 @@ def estimate_cost(seconds: float) -> float:
     """Rough USD estimate for `seconds` of generated video on the active first
     provider (fal Kling turbo ~$0.07/s, replicate ~$0.05/s, runway ~$0.05/s).
     Best-effort only."""
-    rates = {"fal": 0.07, "replicate": 0.05, "runway": 0.05}
+    rates = {"fal": 0.07, "replicate": 0.05, "runway": 0.05, "minimax_h3": 0.0}
     for name in _priority():
+        if name == "minimax_h3" and _h3_ready():
+            return 0.0                      # runs on our own GPU
         if settings.key(name):
             return round(max(0.0, float(seconds)) * rates.get(name, 0.06), 4)
     return 0.0

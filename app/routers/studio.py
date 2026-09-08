@@ -528,3 +528,58 @@ def copilot_clear(chat_id: str = Query("default")):
     from ..services import copilot
     copilot.save_chat(chat_id, [])
     return {"ok": True}
+
+
+# ── local video generation (MiniMax H3) ───────────────────────────────────
+@router.get("/video-models")
+def video_models():
+    """What can turn a still into moving footage, and whether each one is ready.
+
+    The local model is reported separately from the hosted ones because its
+    failure modes are different: no key to be missing, but a ComfyUI that has to
+    be running, weights that have to be on disk, and a GPU that has to fit it.
+    """
+    from ..providers import ai_video
+    from ..services import comfy_h3
+
+    hosted = []
+    for name, rate in (("fal", 0.07), ("replicate", 0.05), ("runway", 0.05)):
+        hosted.append({"name": name, "local": False,
+                       "ready": bool(settings.key(name)),
+                       "reason": "" if settings.key(name) else f"{name} API key not set",
+                       "cost_per_second": rate})
+    return {
+        "enabled": bool(settings.get("ai_video_enabled", True)),
+        "priority": ai_video._priority(),
+        "providers": hosted + [comfy_h3.status()],
+    }
+
+
+class H3Toggle(BaseModel):
+    enabled: bool
+    prefer: bool = False          # also move it to the front of the priority list
+
+
+@router.post("/video-models/h3")
+def set_h3(body: H3Toggle):
+    """Switch the local model on or off, and optionally prefer it over the cloud."""
+    from ..providers import ai_video
+    values: dict[str, Any] = {"h3_enabled": bool(body.enabled)}
+    if body.enabled and body.prefer:
+        pri = [n for n in ai_video._priority() if n != "minimax_h3"]
+        values["ai_video_priority"] = ["minimax_h3", *pri]
+    elif not body.enabled:
+        values["ai_video_priority"] = [n for n in ai_video._priority()
+                                       if n != "minimax_h3"] + ["minimax_h3"]
+    settings.save_file(values)
+    settings.reload()
+    from ..services import comfy_h3
+    return {"ok": True, **comfy_h3.status()}
+
+
+@router.get("/video-models/h3/check")
+def check_h3():
+    """Probe the local model end to end without generating anything."""
+    from ..services import comfy_h3
+    ok, reason = comfy_h3.reachable()
+    return {"ready": ok, "reason": reason, **comfy_h3.status()}

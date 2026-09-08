@@ -126,7 +126,16 @@ DEFAULTS: dict[str, Any] = {
     # Fully AI-GENERATED video (image->video / text->video). Needs a key; without
     # one, scenes animate via lively Ken-Burns motion on generated cartoon stills.
     "ai_video_enabled": True,              # master switch (still needs a key to spend)
-    "ai_video_priority": ["fal", "replicate", "runway"],
+    "ai_video_priority": ["fal", "replicate", "runway", "minimax_h3"],
+    # ── MiniMax H3 (local video generation through ComfyUI) ──────────────
+    # Off by default: it renders on this machine's own GPU, which costs nothing
+    # but is minutes-per-clip on an 8 GB card. Switch it on to test, and move
+    # "minimax_h3" to the front of ai_video_priority to prefer it.
+    "h3_enabled": False,
+    "h3_comfy_url": "http://127.0.0.1:8188",   # the H3 ComfyUI (E:/comfyui-h3)
+    "h3_steps": 20,                            # 25 was unstable on 8 GB
+    "h3_timeout_seconds": 1800,                # a clip takes minutes, not seconds
+    "h3_pixel_budget": 608 * 352,              # the tested 8 GB frame size
     "fal_video_model": "fal-ai/kling-video/v2.5-turbo/pro/image-to-video",
     "fal_text_video_model": "fal-ai/kling-video/v2.5-turbo/pro/text-to-video",
     # Vidu Reference-to-Video (via fal): consistent characters + motion in ONE call —

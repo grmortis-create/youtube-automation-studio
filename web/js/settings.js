@@ -34,11 +34,15 @@ ROUTES.settings = async function renderSettings() {
     el('div', { class: 'row', style: 'margin:-6px 0 12px' },
       el('span', { class: 'small muted' }, 'Checking each backend for real…')),
     backends,
+    el('div', { class: 'section-label' }, 'Motion'),
+    el('div', { id: 'set-video' }, el('div', { class: 'skeleton', style: 'height:120px' })),
     el('div', { class: 'section-label' }, 'Keys'),
     setKeys(cfg),
     el('div', { class: 'section-label' }, 'Models'),
     setModels(cfg),
   );
+
+  setVideoModels();
 
   const [providers] = await Promise.all([
     api('providers').catch(() => ({ providers: [] })),
@@ -180,3 +184,100 @@ function setModels(cfg) {
         },
       }, 'Save models')));
 }
+
+/* ── Motion: which model turns stills into moving footage ──────────────────
+   The local model is shown apart from the hosted ones because it fails for
+   different reasons: no key to be missing, but a ComfyUI that has to be running,
+   weights that have to be on disk, and a GPU that has to hold them. */
+async function setVideoModels() {
+  const host = $('#set-video');
+  if (!host) return;
+  let data;
+  try {
+    data = await api('video-models');
+  } catch (e) {
+    clear(host).append(el('div', { class: 'card' },
+      el('div', { class: 'small muted' }, `Could not read the video models: ${e.message}`)));
+    return;
+  }
+
+  const h3 = (data.providers || []).find((p) => p.name === 'minimax_h3') || {};
+  const hosted = (data.providers || []).filter((p) => !p.local);
+  const first = (data.priority || [])[0];
+
+  clear(host).append(
+    el('div', { class: 'card' },
+      el('div', { class: 'card-head' },
+        el('div', {},
+          el('div', { class: 'card-title' }, 'MiniMax H3 — on this machine'),
+          el('div', { class: 'tiny muted' },
+            'Open-weights video with native audio, rendered on your own GPU. No key, no cost per second.')),
+        el('div', { class: 'spacer' }),
+        el('span', { class: `pill ${h3.ready ? 'good' : h3.enabled ? 'warning' : ''}` },
+          el('span', { class: 'dot' }),
+          h3.ready ? '✓ ready' : h3.enabled ? '! not ready' : '○ off')),
+
+      h3.reason ? el('div', { class: 'small muted', style: 'margin-bottom:12px' }, h3.reason) : null,
+
+      el('div', { class: 'row', style: 'gap:18px;margin-bottom:14px' },
+        h3Fact('ComfyUI', h3.url),
+        h3Fact('Frame size', (h3.resolution || []).join(' × ') || '—'),
+        h3Fact('Steps', h3.steps),
+        h3Fact('Cost', 'free')),
+
+      el('div', { class: 'row' },
+        el('button', {
+          class: h3.enabled ? 'btn' : 'btn btn-primary',
+          onclick: async (e) => {
+            e.currentTarget.disabled = true;
+            try {
+              await api('video-models/h3', { method: 'POST', body: { enabled: !h3.enabled } });
+              toast(h3.enabled ? 'Local model switched off' : 'Local model switched on', 'good');
+              await setVideoModels();
+            } catch (err) { toast(err.message, 'critical'); }
+          },
+        }, h3.enabled ? 'Switch off' : 'Switch on'),
+        el('button', {
+          class: 'btn', disabled: !h3.enabled || first === 'minimax_h3',
+          title: 'Use the local model before the paid ones',
+          onclick: async (e) => {
+            e.currentTarget.disabled = true;
+            try {
+              await api('video-models/h3', { method: 'POST', body: { enabled: true, prefer: true } });
+              toast('The local model now runs first', 'good');
+              await setVideoModels();
+            } catch (err) { toast(err.message, 'critical'); }
+          },
+        }, first === 'minimax_h3' ? '✓ runs first' : 'Prefer it'),
+        el('button', {
+          class: 'btn btn-sm',
+          onclick: async (e) => {
+            const b = e.currentTarget; b.disabled = true; b.textContent = '◐ checking';
+            try {
+              const r = await api('video-models/h3/check');
+              toast(r.ready ? 'Ready to generate' : r.reason, r.ready ? 'good' : 'warning', 8000);
+              await setVideoModels();
+            } catch (err) { toast(err.message, 'critical'); }
+          },
+        }, '↻ Re-check'),
+        el('div', { class: 'spacer' }),
+        el('span', { class: 'tiny muted' },
+          `order: ${(data.priority || []).join(' → ')}`)),
+
+      el('div', { class: 'small muted', style: 'margin-top:12px' },
+        'Start it with: ',
+        el('span', { class: 'mono tiny' }, 'E:\comfyui-h3\run-h3.bat'),
+        ' — a clip takes minutes on an 8 GB card, so leave it off for everyday builds.')),
+
+    el('div', { class: 'card', style: 'margin-top:14px' },
+      el('div', { class: 'card-head' },
+        el('div', {},
+          el('div', { class: 'card-title' }, 'Hosted video models'),
+          el('div', { class: 'tiny muted' }, 'Faster, but billed per second of footage.'))),
+      el('div', { class: 'col', style: 'gap:7px' }, hosted.map(providerRow))),
+  );
+}
+
+const h3Fact = (label, value) => el('div', {},
+  el('div', { class: 'tiny muted' }, label),
+  el('div', { class: 'bold small' }, String(value ?? '—')));

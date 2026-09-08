@@ -186,6 +186,76 @@ video's visibility and it cannot publish; those stay human decisions.
 
 ---
 
+## 🎥 MiniMax H3 — video generation on this machine
+
+The studio can animate a scene with an open-weights video model running on your own
+GPU, instead of paying a hosted API per second. **MiniMax H3** generates 4–15
+seconds at 24 fps with native stereo audio, and it is installed but **switched off**
+by default.
+
+Turn it on in **Settings → Motion**, or:
+
+```bash
+E:\comfyui-h3\run-h3.bat          # start the H3 ComfyUI on :8188
+# then Settings -> Motion -> Switch on   (and "Prefer it" to use it before the cloud)
+```
+
+### Why it lives in its own ComfyUI
+
+H3 needs ComfyUI 0.34+ for its native nodes. The ComfyUI at
+`C:\Users\Administrator\ComfyUI` is 0.24 and runs the Hunyuan3D pipeline, so
+updating it in place would put a working capability at risk for an experiment.
+H3 therefore has its own install at `E:\comfyui-h3` with its own venv, and the
+studio talks to whichever one answers on `h3_comfy_url`.
+
+### What was installed, and why these files
+
+The GPU here is an **RTX 2070 SUPER**: Turing (sm_75), 8 GB, with **no FP8 and no
+FP4**. The official Comfy-Org package is **477 GB** across every precision, and its
+smallest text encoder is a 32B model in NVFP4 — a Blackwell-only format this card
+cannot execute at all. So the install follows the community low-VRAM recipe:
+
+| File | Size | Why this one |
+|---|---|---|
+| `minimax_h3_fl2va_pruned_w4a8_mixed.safetensors` | 12.5 GB | 4-bit weights, 8-bit activations — Turing has INT8 tensor cores |
+| `qwen3vl_4b_int8_convrot.safetensors` | 5.4 GB | 4B encoder standing in for the official 32B |
+| `minimax_h3_video_vae_int8_convrot.safetensors` | 3.2 GB | video VAE |
+| `mmh3-4b-ClipProj-v3-mlp.safetensors` | 0.5 GB | pairs the 4B encoder to H3 |
+
+**21.6 GB** rather than 477 GB. Check or re-download them with:
+
+```bash
+python -m scripts.install_minimax_h3 --check
+python -m scripts.install_minimax_h3            # download what is missing
+```
+
+### Limits
+
+- **Frame size is capped at 608 x 352** (`h3_pixel_budget`). That is the size the
+  8 GB recipe was tested at; larger frames start thrashing the offload path.
+- **Frame counts snap to the model's 17k+5 grid**, clamped to its trained range of
+  124-362 frames (about 5.2-15 s). Asking for 3 seconds gets you 5.2.
+- **A clip takes minutes, not seconds** on this class of card, which is why H3 sits
+  last in `ai_video_priority` until you promote it.
+- The tested workflow is **video only** — the audio VAE is deliberately unwired.
+
+### If it stops working
+
+`GET /api/video-models/h3/check` probes the whole chain — ComfyUI reachable, the
+five H3 nodes present, every weight visible on disk, the workflow converted — and
+says which link is broken. It never generates anything.
+
+The workflow ships as a ComfyUI canvas graph. `POST /prompt` needs the API format,
+so convert it against a running ComfyUI (which is what makes the widget names exact):
+
+```bash
+python -m scripts.comfy_graph_to_api \
+  config/comfy_workflows/minimax_h3_fl2v_8gb.json \
+  config/comfy_workflows/minimax_h3_fl2v_api.json --url=http://127.0.0.1:8188
+```
+
+---
+
 ## 🩺 When the AI stops answering
 
 Model names get retired without notice, and a studio that silently falls back to
