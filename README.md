@@ -186,6 +186,95 @@ video's visibility and it cannot publish; those stay human decisions.
 
 ---
 
+## ✂️ Clips, Hunt and Live — the clipping studio
+
+Three workbench pages turn other people's long videos, trending clips and live
+streams into finished vertical shorts with researched titles and tags.
+
+| Page | What it does |
+|---|---|
+| **Clips** (`#clips`) | Paste a link (YouTube video or stream VOD, Twitch/Kick VOD or clip, TikTok, X…). The studio downloads it, reads every word (local Whisper on the GPU), lets the AI pick **complete moments** (setup → payoff), frames them 9:16 with **face tracking**, cuts dead air and burns **word-by-word captions** (13 styles). Every clip card then offers ▶ watch, ✦ research titles/captions/tags per platform, ↑ post now / at the best time. |
+| **Hunt** (`#hunt`) | A **theme on a schedule** ("streamers" at 09:00 and 18:00). Each run reads today's news and Google Trends for the theme, lets the AI turn it into searches and accounts, gathers candidates (YouTube Shorts, Twitch clips, Kick clips, TikTok accounts), ranks them (views per hour, engagement, reach, length, freshness, an AI relevance check), drops tragedies and other languages, keeps the best with their **creator credit** and downloads the top ones. Optionally it remixes them, queues the posts and sends the long-form agent. |
+| **Live** (`#live`) | Watches Twitch / Kick / YouTube channels. It buffers the stream, reads the chat (anonymous Twitch IRC, Kick's chat socket, yt-dlp's YouTube chat reader) and measures loudness. When the last 5 seconds jump far above the stream's own normal (chat speed + reaction words like KEKW / LMAO / 💀 + volume), it cuts ~30 s before to ~12 s after the reaction and renders the vertical clip at once. "✂ Clip that!" cuts the last 45 s on demand. |
+
+**Remix** (Hunt → ✦ Remix) makes a found clip clearly yours: a researched
+package, an optional AI voice-over (a spoken hook, or the story told over the
+clip, with the original sound ducked underneath), captions (skipped when the
+clip already has burned-in captions — an OCR check), 9:16 framing and a
+"VIA @CREATOR ON TIKTOK" credit on screen and in every caption.
+
+**The long-form agent** (Hunt → ▣ Make long-form, or a hunt's "after each run")
+plans a countdown from the chosen clips, writes and records the narration,
+renders every clip at 16:9 with captions and a credit, adds bridge cards,
+chapters, a thumbnail and a description with every credit, and saves a READY
+video — it waits in **Publish** for your approval like any studio video.
+
+### How it is built
+
+* `app/vendor/clip_engine/` — the **BridgeClip** engine (MIT, © BridgeMind,
+  [github.com/bridge-mind/bridgeclip](https://github.com/bridge-mind/bridgeclip),
+  commit `b996820`), vendored with three changes: speech-to-text is the
+  studio's local Whisper instead of OpenRouter, the clip planner prompt is
+  answered by the studio's own LLM chain (Groq / Gemini / …), and Python 3.10
+  shims. The paid extras (layout vision, Jev review, web research) stay off.
+  It runs in a worker process (`app/services/engine_worker.py`) so **Stop**
+  also kills FFmpeg. License: `app/vendor/LICENSE-bridgeclip.txt`.
+* `app/services/transcribe.py` — faster-whisper `large-v3` on CUDA
+  (`int8_float16`, ~1.6 GB VRAM), cached per file. CTranslate2 needs the CUDA 12
+  cuBLAS/cuDNN 9 DLLs; the studio reuses the copies in ComfyUI's `torch/lib`
+  (or `cuda_dll_dirs` in settings) and falls back to CPU `small` on its own.
+* `smartclip.py` (engine driver), `sources.py` (yt-dlp downloads + credit
+  sidecar), `metadata.py` (research-backed titles/tags), `hunter.py`,
+  `remix.py`, `compiler.py`, `live.py`.
+* `tools/ffmpeg/` — `ffmpeg.exe` + `ffprobe.exe` for the engine (see
+  `tools/README.md`).
+
+### Settings worth knowing
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `clip_engine` | `smart` | `classic` = the old blurred-fill cutter |
+| `clip_caption_preset` | `pop` | pop, spotlight, impact, glow, boxed, sweep, editorial, hype, punch, neon, headline, paper, subtle |
+| `remix_voiceover` / `remix_voice` | on / `en-US-AndrewMultilingualNeural` | voice-over on remixes |
+| `remix_credit` | on | credit line on screen and in captions |
+| `social_autopublish` | off | scheduled posts go out only when this is on |
+| `live_threshold` | `3.0` | lower = more live moments |
+| keys `twitch` + `twitch_secret` | — | free Twitch app: category-wide top clips for the hunter |
+
+### Limits (October 2026)
+
+* **Reddit is not a source**: its keyless JSON returns 403 and its RSS ends on
+  13 Nov 2026. **TikTok** has no keyless search, so a hunt watches TikTok
+  *accounts* (`tiktok:@name` in the hunt's keywords). Instagram and X work for
+  pasted links only.
+* **Twitch shows ads to anonymous viewers**; the live reader drops ad
+  segments (they leave a gap) and switches to a fresh playlist when a session
+  stays in ads for more than 90 s.
+* yt-dlp warns that **Python 3.10** support is deprecated — plan a move to 3.11+.
+* **Copyright**: reposting someone else's clip needs their permission (many
+  streamers allow clips). Remixes add a voice, captions and a credit, but that
+  does not replace permission, and broadcast footage (sports, TV) gets Content
+  ID claims. Nothing posts without your click unless you switch on
+  `social_autopublish` or a hunt's auto-post.
+
+### API
+
+| Method | Path | Purpose |
+|---|---|---|
+| `GET` | `/api/clips/engine` | engine status, caption styles, framing styles, Whisper device |
+| `POST` | `/api/clips/fetch` | `{url, count?, ranges?, caption_preset?, layout?, pacing?, clip_request?}` → job |
+| `POST` | `/api/clips/smart` | AI clips from a library source → job |
+| `POST` | `/api/clips/{id}/package` | research + write titles/captions/tags per platform |
+| `POST` | `/api/clips/{id}/post` | `{platforms, when: now\|best\|ISO}` |
+| `GET`/`POST`/`PATCH`/`DELETE` | `/api/hunts[/{id}]` | scheduled themes |
+| `POST` | `/api/hunts/{id}/run`, `/api/hunts/quick` | run now / one-off theme |
+| `GET` | `/api/found` | found clips (`hunt_id`, `status`) |
+| `POST` | `/api/found/remix`, `/api/compile` | remix into shorts / long-form agent |
+| `GET`/`POST`/`PATCH`/`DELETE` | `/api/live[/{id}]` | watched channels |
+| `POST` | `/api/live/{id}/clip` | cut the last N seconds now |
+
+---
+
 ## 🎥 MiniMax H3 — video generation on this machine
 
 The studio can animate a scene with an open-weights video model running on your own

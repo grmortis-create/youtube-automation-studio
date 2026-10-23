@@ -23,6 +23,9 @@ from .providers.base import ensure_loaded
 from .routers import api as api_router
 from .routers import ws as ws_router
 from .routers import clips as clips_router
+from .routers import features as features_router
+from .routers import hunt as hunt_router
+from .routers import live as live_router
 from .routers import social as social_router
 from .routers import studio as studio_router
 
@@ -90,11 +93,21 @@ async def lifespan(app: FastAPI):
         log.info("scheduler started")
     except Exception as e:  # noqa: BLE001
         log.warning("scheduler not started: %s", e)
+    # Live clipper: resume watching every enabled channel.
+    try:
+        from .services.live import manager as live_manager
+        live_manager.start_all()
+    except Exception as e:  # noqa: BLE001
+        live_manager = None
+        log.warning("live clipper not started: %s", e)
     log.info("YouTube Automation Studio ready on http://%s:%s",
              settings.get("host"), settings.get("port"))
     try:
         yield
     finally:
+        if live_manager:
+            with contextlib.suppress(Exception):
+                live_manager.stop_all()
         if scheduler:
             with contextlib.suppress(Exception):
                 scheduler.shutdown(wait=False)
@@ -105,6 +118,9 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 app.include_router(api_router.router)
 app.include_router(ws_router.router)
 app.include_router(clips_router.router)
+app.include_router(features_router.router)
+app.include_router(hunt_router.router)
+app.include_router(live_router.router)
 app.include_router(social_router.router)
 app.include_router(studio_router.router)
 

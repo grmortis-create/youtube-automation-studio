@@ -156,35 +156,17 @@ def _abs_words(video_id: int | None) -> list[dict]:
     return out
 
 
-_WHISPER = None
-
-
-def _whisper_model():
-    global _WHISPER
-    if _WHISPER is None:
-        from faster_whisper import WhisperModel  # type: ignore
-        _WHISPER = WhisperModel(str(settings.get("whisper_model", "base")),
-                                device="cpu", compute_type="int8")
-    return _WHISPER
-
-
 def _whisper_words(path: str, *, force: bool = False) -> list[dict]:
-    """Transcribe `path` to word-level timings (faster-whisper). Used to caption
-    imported clips (e.g. Google-Flow exports) and studio clips whose timings weren't
-    persisted. Returns [] if whisper isn't installed or transcription fails. `force`
-    bypasses the clip_whisper setting (render always wants captions)."""
-    if not force and not settings.get("clip_whisper", False):
+    """Word-level timings for ``path`` via the shared transcriber (GPU when the
+    card answers, cached per file). Used to caption imported clips and studio
+    clips whose timings weren't persisted. Returns [] if transcription fails.
+    ``force`` bypasses the clip_whisper setting (render always wants captions)."""
+    if not force and not settings.get("clip_whisper", True):
         return []
     try:
-        model = _whisper_model()
-        segments, _ = model.transcribe(path, word_timestamps=True)
-        out: list[dict] = []
-        for seg in segments:
-            for w in (seg.words or []):
-                txt = (w.word or "").strip()
-                if txt:
-                    out.append({"word": txt, "start": float(w.start), "end": float(w.end)})
-        return out
+        from . import transcribe
+        return [{"word": w["word"], "start": w["start"], "end": w["end"]}
+                for w in transcribe.transcribe(path).get("words", [])]
     except Exception:
         return []
 
@@ -480,8 +462,43 @@ def _brand_kit() -> dict:
     return bk if isinstance(bk, dict) else {}
 
 
+# Classic caption looks → the nearest engine preset (the brand kit may still name
+# a classic one).
+_CLASSIC_TO_PRESET = {"karaoke": "sweep", "hormozi": "hype", "beast": "punch",
+                      "pop": "pop", "clean": "subtle"}
+
+
+def _smart_preset(opts: dict, bk: dict) -> str:
+    want = opts.get("caption_preset") or settings.get("clip_caption_preset") or ""
+    if not want:
+        want = _CLASSIC_TO_PRESET.get(str(opts.get("caption_style") or bk.get("caption_style") or ""), "pop")
+    return want or "pop"
+
+
+def _render_smart(clip: dict, src: str, start: float, dur: float, out: str, *, emit=None) -> str:
+    """Face-tracked framing + the engine's captions (see services/smartclip)."""
+    from . import smartclip
+    opts = clip.get("options") or {}
+    bk = _brand_kit()
+    style = opts.get("caption_style") or bk.get("caption_style") or settings.get("clip_caption_style", "karaoke")
+    cap_on = bool(opts.get("captions", settings.get("clip_captions", True))) and style != "none"
+    default_pacing = "natural" if clip.get("origin") in ("live", "remix") else settings.get("clip_pacing", "tight")
+    res = smartclip.render_window(
+        src, start, start + dur, out,
+        title=(opts.get("heading") or clip.get("title") or ""),
+        aspect=clip.get("aspect", "9:16"), layout=opts.get("layout"),
+        pacing=opts.get("pacing") or default_pacing,
+        caption_preset=_smart_preset(opts, bk), captions=cap_on,
+        title_card=opts.get("title_card"), words=opts.get("voice_words"), emit=emit)
+    return res.get("output_path") or out
+
+
 def render_clip(clip_id: int, *, emit=None) -> dict:
-    """Cut this clip's [start,end] window, reframe to its aspect, burn captions."""
+    """Cut this clip's [start,end] window, reframe to its aspect, burn captions.
+
+    The smart engine (face-tracked framing, layered captions) renders when it is
+    available; the classic blurred-fill path is the fallback, so a render never
+    fails just because the engine could not run."""
     with session_scope() as s:
         c = s.get(Clip, clip_id)
         if not c:
@@ -500,6 +517,23 @@ def render_clip(clip_id: int, *, emit=None) -> dict:
     dur = max(1.0, float(clip["end_sec"]) - start)
     opts = clip.get("options") or {}
     W, H = _aspect_size(clip.get("aspect", "9:16"))
+
+    from . import smartclip
+    if opts.get("engine") != "classic" and smartclip.use_smart():
+        out = str(wd / f"clip_{clip_id}_{clip.get('aspect', '9:16').replace(':', 'x')}.mp4")
+        try:
+            if emit:
+                emit(level="info", stage="clip", message=f"Smart render {dur:.1f}s @ {clip.get('aspect')}…")
+            out = _render_smart(clip, src, start, dur, out, emit=emit)
+            _watermark(out, W, opts, emit=emit)
+            secs = round(ffmpeg.media_duration(out), 1)
+            _set_clip(clip_id, status="ready", out_path=out, seconds=secs)
+            if emit:
+                emit(level="success", stage="clip", message=f"Clip ready ({secs}s) → {Path(out).name}")
+            return {"clip_id": clip_id, "out_path": out, "seconds": secs, "engine": "smart"}
+        except Exception as e:  # noqa: BLE001 — fall back to the classic renderer
+            if emit:
+                emit(level="warn", stage="clip", message=f"smart render failed, using classic: {e}")
 
     if emit:
         emit(level="info", stage="clip", message=f"Cutting {dur:.1f}s @ {clip.get('aspect')}…")
@@ -541,28 +575,34 @@ def render_clip(clip_id: int, *, emit=None) -> dict:
     else:
         shutil.copyfile(reframed, out)
 
-    # brand-kit logo watermark (best-effort — never sinks the render)
-    logo = bk.get("logo_path")
-    if logo and Path(logo).exists() and opts.get("watermark", bk.get("watermark", False)):
-        try:
-            import os as _os
-            wm = str(wd / "wm.mp4")
-            lw = max(48, int(W * 0.16))
-            pad = int(W * 0.03)
-            ffmpeg.run(["-i", out, "-i", logo, "-filter_complex",
-                        f"[1:v]scale={lw}:-1[lg];[0:v][lg]overlay=W-w-{pad}:{pad}[v]",
-                        "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast",
-                        "-crf", "20", "-c:a", "aac", "-b:a", "192k", wm])
-            _os.replace(wm, out)
-        except Exception as e:  # noqa: BLE001
-            if emit:
-                emit(level="warn", stage="clip", message=f"watermark skipped: {e}")
+    _watermark(out, W, opts, emit=emit)
 
     secs = round(ffmpeg.media_duration(out), 1)
     _set_clip(clip_id, status="ready", out_path=out, seconds=secs)
     if emit:
         emit(level="success", stage="clip", message=f"Clip ready ({secs}s) → {Path(out).name}")
-    return {"clip_id": clip_id, "out_path": out, "seconds": secs}
+    return {"clip_id": clip_id, "out_path": out, "seconds": secs, "engine": "classic"}
+
+
+def _watermark(out: str, W: int, opts: dict, *, emit=None) -> None:
+    """Brand-kit logo watermark, in place (best-effort — never sinks the render)."""
+    bk = _brand_kit()
+    logo = bk.get("logo_path")
+    if not (logo and Path(logo).exists() and opts.get("watermark", bk.get("watermark", False))):
+        return
+    try:
+        import os as _os
+        wm = str(Path(out).with_name("wm.mp4"))
+        lw = max(48, int(W * 0.16))
+        pad = int(W * 0.03)
+        ffmpeg.run(["-i", out, "-i", logo, "-filter_complex",
+                    f"[1:v]scale={lw}:-1[lg];[0:v][lg]overlay=W-w-{pad}:{pad}[v]",
+                    "-map", "[v]", "-map", "0:a?", "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", "20", "-c:a", "aac", "-b:a", "192k", wm])
+        _os.replace(wm, out)
+    except Exception as e:  # noqa: BLE001
+        if emit:
+            emit(level="warn", stage="clip", message=f"watermark skipped: {e}")
 
 
 def _set_clip(clip_id: int, *, status=None, out_path=None, seconds=None, meta_err=None):
@@ -608,6 +648,43 @@ def import_source(path: str, *, title: str = "") -> dict:
 def run_clip_job(job_id: int, params: dict, emit, cancelled) -> dict:
     params = params or {}
     action = params.get("action", "render")
+
+    if action in ("fetch", "smart"):
+        # fetch: download a link first; smart: AI moments from a source on disk.
+        src = params.get("source_path") or _video_path(params.get("video_id"))
+        meta = {}
+        if action == "fetch":
+            from . import sources
+            emit(level="info", stage="download", message="Fetching the video…", progress=0.02)
+            got = sources.fetch(params["url"], dest="uploads", emit=emit)
+            src = got["path"]
+            meta = {"source_url": params["url"]}
+            if not params.get("auto", True):
+                emit(level="success", stage="download", message="Source ready in the Clip Studio", progress=1.0)
+                return {"source_path": src, "info": got["info"]}
+        if not src or not Path(src).exists():
+            raise ValueError("no source video to clip")
+        from . import smartclip
+        if not smartclip.available()[0]:
+            emit(level="warn", stage="clip", message=f"smart engine unavailable ({smartclip.available()[1]}) — "
+                                                     "using the classic finder")
+            res = suggest_clips(video_id=params.get("video_id"), source_path=src,
+                                count=params.get("count"), aspect=params.get("aspect"))
+            return {"clips": [r["id"] for r in res], "count": len(res), "engine": "classic"}
+        emit(level="info", stage="clip", message="Finding the best moments…", progress=0.1)
+        made = smartclip.auto_clips(
+            src, count=params.get("count"), ranges=params.get("ranges"),
+            aspect=params.get("aspect") or settings.get("clip_aspect", "9:16"),
+            layout=params.get("layout"), pacing=params.get("pacing"),
+            caption_preset=params.get("caption_preset"), title_card=params.get("title_card"),
+            clip_request=params.get("clip_request"), keyterms=params.get("keyterms"),
+            origin="studio" if params.get("video_id") else ("url" if action == "fetch" else "import"),
+            source_video_id=params.get("video_id"), meta=meta, emit=emit, cancelled=cancelled)
+        emit(level="success", stage="clip",
+             message=f"{len(made)} clip(s) ready — best score {max((c['score'] for c in made), default=0):.0f}",
+             progress=1.0)
+        return {"clips": [c["id"] for c in made], "count": len(made), "engine": "smart",
+                "source_path": src}
 
     if action == "suggest":
         emit(level="info", stage="clip", message="Analysing video for the best moments…",

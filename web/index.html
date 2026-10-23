@@ -25,11 +25,14 @@
     </div>
 
     <nav class="nav" id="nav">
-      <button class="nav-item" data-route="home">Home</button>
-      <button class="nav-item" data-route="create">Create</button>
-      <button class="nav-item" data-route="library">Library</button>
-      <button class="nav-item" data-route="publish">Publish</button>
-      <button class="nav-item" data-route="settings">Settings</button>
+      <button class="nav-item" data-route="home"><span class="nav-ico">⌂</span>Home</button>
+      <button class="nav-item" data-route="create" data-feature="create"><span class="nav-ico">✎</span>Create</button>
+      <button class="nav-item" data-route="clips" data-feature="clips"><span class="nav-ico">✂</span>Clips</button>
+      <button class="nav-item" data-route="hunt" data-feature="hunt"><span class="nav-ico">⌕</span>Hunt</button>
+      <button class="nav-item" data-route="live" data-feature="live"><span class="nav-ico">●</span>Live</button>
+      <button class="nav-item" data-route="library"><span class="nav-ico">▤</span>Library</button>
+      <button class="nav-item" data-route="publish"><span class="nav-ico">↑</span>Publish</button>
+      <button class="nav-item" data-route="settings"><span class="nav-ico">⚙</span>Settings</button>
     </nav>
 
     <div class="topbar-right">
@@ -61,6 +64,8 @@
           <button class="btn btn-primary btn-lg" id="home-go">Write the script →</button>
         </div>
       </div>
+
+      <div id="home-tools" class="grid grid-3" style="margin-top:18px"></div>
 
       <div class="section-label">Right now</div>
       <div class="grid grid-4" id="home-kpis"></div>
@@ -109,6 +114,39 @@
       <div id="wb-root"></div>
     </section>
 
+    <!-- CLIPS ------------------------------------------------ -->
+    <section class="view" data-view="clips">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Clips</div>
+          <div class="page-sub">Paste a link and get its best moments as finished vertical shorts — then research the words and post.</div>
+        </div>
+      </div>
+      <div id="clips-panel"></div>
+    </section>
+
+    <!-- HUNT ------------------------------------------------- -->
+    <section class="view" data-view="hunt">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Hunt</div>
+          <div class="page-sub">The studio researches a theme on a schedule, finds the most viral recent clips and keeps them with their credit.</div>
+        </div>
+      </div>
+      <div id="hunt-panel"></div>
+    </section>
+
+    <!-- LIVE ------------------------------------------------- -->
+    <section class="view" data-view="live">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Live</div>
+          <div class="page-sub">Watch streams and clip the moment the chat explodes — minutes before anyone else.</div>
+        </div>
+      </div>
+      <div id="live-panel"></div>
+    </section>
+
     <!-- LIBRARY ---------------------------------------------- -->
     <section class="view" data-view="library">
       <div class="page-head">
@@ -149,12 +187,18 @@
       <div class="page-head">
         <div>
           <div class="page-title">Settings</div>
-          <div class="page-sub">Which AIs run the studio, and how much it may do alone.</div>
+          <div class="page-sub">Switch every feature on or off, pick the AIs, and set how much the studio may do alone.</div>
         </div>
         <div class="spacer"></div>
         <div class="page-actions">
           <a class="btn btn-ghost" href="/classic#settings" target="_blank">Advanced panel ↗</a>
         </div>
+      </div>
+      <div class="tabs" id="set-tabs">
+        <button class="tab active" data-stab="features">Features</button>
+        <button class="tab" data-stab="clips">Clips &amp; posting</button>
+        <button class="tab" data-stab="ai">AI &amp; keys</button>
+        <button class="tab" data-stab="motion">Motion</button>
       </div>
       <div id="set-panel"></div>
     </section>
@@ -190,6 +234,9 @@
 <script src="/static/js/create.js"></script>
 <script src="/static/js/workbench.js"></script>
 <script src="/static/js/library.js"></script>
+<script src="/static/js/clips.js"></script>
+<script src="/static/js/hunt.js"></script>
+<script src="/static/js/live.js"></script>
 <script src="/static/js/publish.js"></script>
 <script src="/static/js/settings.js"></script>
 <script src="/static/js/main.js"></script>

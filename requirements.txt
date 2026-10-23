@@ -17,11 +17,21 @@ python-slugify>=8.0
 mutagen>=1.47
 
 # ── Media generation (free / local) ──────────────────────────────
-edge-tts>=6.1.10          # free Microsoft Edge TTS (no API key) + word-boundary timing
+edge-tts>=7.3.1           # free Microsoft Edge TTS (no API key) + word-boundary timing; <7.3 gets HTTP 403
 imageio-ffmpeg>=0.4.9     # ships a static ffmpeg binary (no system install)
 pillow>=10.0
 numpy>=1.24
 faster-whisper>=1.0       # word-level transcription → captions for imported (Flow) + studio clips
+onnxruntime>=1.17         # faster-whisper's voice-activity filter
+
+# ── Clips: smart engine, hunter, live clipper ────────────────────
+pydantic-settings>=2.1    # settings of the vendored BridgeClip engine (app/vendor/clip_engine)
+opencv-python>=4.10       # local face tracking for 9:16 framing (YuNet)
+yt-dlp[default]>=2026.8.19  # downloads + stream/clip discovery (YouTube needs a JS runtime: node or deno)
+curl_cffi>=0.7            # Kick's API sits behind Cloudflare
+websockets>=12            # live chat readers (Twitch IRC, Kick)
+tzlocal>=5                # hunt schedules run in this PC's local time
+rapidocr-onnxruntime>=1.3 # optional: spots captions already burned into a clip
 
 # ── YouTube upload + analytics ───────────────────────────────────
 google-api-python-client>=2.120

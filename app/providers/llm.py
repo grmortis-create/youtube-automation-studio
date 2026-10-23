@@ -193,9 +193,11 @@ class GeminiLLM(LLMProvider):
         # milliseconds and still 404s with the "use models/X instead" hint, whereas
         # generating even one token on a thinking model outruns the probe timeout.
         try:
+            # Key in a header, never in the URL: httpx puts the URL into every
+            # error message, which would write the key into logs and job history.
             with httpx.Client(timeout=_PROBE_TIMEOUT) as c:
                 r = c.get(f"{self._BASE}/{self._model()}",
-                          params={"key": settings.key("gemini")})
+                          headers={"x-goog-api-key": settings.key("gemini") or ""})
             if r.status_code == 404:
                 return False, f"model '{self._model()}' not available — {_gemini_hint(r)}"
             if r.status_code in (401, 403):
@@ -226,11 +228,11 @@ class GeminiLLM(LLMProvider):
         }
         try:
             with httpx.Client(timeout=_TIMEOUT) as c:
-                r = c.post(self._ENDPOINT, params={"key": key}, json=body)
+                r = c.post(self._ENDPOINT, headers={"x-goog-api-key": key}, json=body)
                 r.raise_for_status()
                 data = r.json()
         except (httpx.HTTPError, ValueError) as e:  # ValueError covers r.json() decode failures
-            raise LLMError(f"Gemini request failed: {e}") from e
+            raise LLMError(f"Gemini request failed: {str(e).replace(key, '***')}") from e
         try:
             candidates = data["candidates"]
             parts = candidates[0]["content"]["parts"]

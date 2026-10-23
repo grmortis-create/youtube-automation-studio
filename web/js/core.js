@@ -130,6 +130,7 @@ function closeModal() { $('#modal-back').classList.remove('open'); }
 
 /* ── shared state ─────────────────────────────────────────── */
 const STATE = {
+  features: null,           // {groups, pages: {create, clips, hunt, live}}
   channels: [],
   jobs: new Map(),          // id -> job row
   route: 'home',
@@ -217,6 +218,9 @@ async function renderRoute() {
 
   const fn = ROUTES[route];
   if (!fn) { go('home'); return; }
+  /* A page whose feature is switched off says so, with the switch right there. */
+  const pages = (STATE.features || {}).pages || {};
+  if (pages[route] === false) { featureOffNotice(view, route); return; }
   try {
     await fn(arg);
   } catch (e) {
@@ -323,3 +327,55 @@ function debounce(fn, ms = 500) {
 }
 
 const thumbUrl = (v) => v.thumbnail_path ? `/api/videos/${v.id}/file?kind=thumbnail` : null;
+
+/* ── feature switches ─────────────────────────────────────── */
+const FEATURE_KEY = { create: 'feature_create', clips: 'feature_clips', hunt: 'feature_hunt', live: 'feature_live' };
+
+async function loadFeatures() {
+  try { STATE.features = await api('features'); } catch { STATE.features = { groups: [], pages: {} }; }
+  applyNavFeatures();
+  return STATE.features;
+}
+
+function applyNavFeatures() {
+  const pages = (STATE.features || {}).pages || {};
+  $$('.nav-item[data-feature]').forEach((b) => b.classList.toggle('hidden', pages[b.dataset.feature] === false));
+}
+
+async function setFeature(key, on) {
+  STATE.features = await api('features', { method: 'POST', body: { key, on } });
+  applyNavFeatures();
+  return STATE.features;
+}
+
+function featureOffNotice(view, route) {
+  const sec = $(`.view[data-view="${view}"]`);
+  if (!sec) return;
+  const host = sec.querySelector('[id$="-panel"]') || sec;
+  clear(host).append(el('div', { class: 'empty' },
+    el('div', { class: 'empty-icon' }, '○'),
+    el('div', { class: 'empty-title' }, 'This feature is switched off'),
+    el('div', { class: 'small' }, 'Switch it on to use this page. You can change it any time in Settings → Features.'),
+    el('div', { class: 'row', style: 'justify-content:center;margin-top:14px' },
+      el('button', { class: 'btn btn-primary', onclick: async () => {
+        await setFeature(FEATURE_KEY[route], true); toast('Switched on', 'good'); renderRoute();
+      } }, 'Switch on'),
+      el('button', { class: 'btn', onclick: () => go('settings') }, 'All features'))));
+}
+
+/* A toggle switch: label + description on the left, the switch on the right. */
+function switchRow({ label, description = '', on = false, onChange }) {
+  const input = el('input', { type: 'checkbox', checked: on });
+  const row = el('label', { class: `feature-row ${on ? 'on' : ''}` },
+    el('div', { style: 'flex:1;min-width:0' },
+      el('div', { class: 'feature-label' }, label),
+      description ? el('div', { class: 'tiny muted' }, description) : null),
+    el('span', { class: 'switch' }, input, el('span', { class: 'switch-knob' })));
+  input.addEventListener('change', async () => {
+    input.disabled = true;
+    try { await onChange(input.checked); row.classList.toggle('on', input.checked); }
+    catch (e) { input.checked = !input.checked; toast(e.message, 'critical'); }
+    finally { input.disabled = false; }
+  });
+  return row;
+}

@@ -30,3 +30,11 @@ graphify-out/
 data/clips/*
 data/exports/*
 data/copilot/*
+data/transcripts/*
+data/found/*
+data/live/*
+data/engine/*
+data/_*
+
+# Local binaries (ffmpeg + ffprobe for the clip engine — see tools/README.md)
+tools/ffmpeg/*.exe

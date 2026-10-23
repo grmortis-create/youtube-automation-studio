@@ -171,6 +171,23 @@ class JobManager:
             from .services import copilot
             return await asyncio.to_thread(copilot.run_copilot_job, job_id, params, emit, cancelled)
 
+        if jtype == JobType.FETCH:
+            from .services import clipper
+            return await asyncio.to_thread(clipper.run_clip_job, job_id,
+                                           {**params, "action": "fetch"}, emit, cancelled)
+
+        if jtype == JobType.HUNT:
+            from .services import hunter
+            return await asyncio.to_thread(hunter.run_hunt, job_id, params, emit, cancelled)
+
+        if jtype == JobType.REMIX:
+            from .services import remix
+            return await asyncio.to_thread(remix.run_remix_job, job_id, params, emit, cancelled)
+
+        if jtype == JobType.COMPILE:
+            from .services import compiler
+            return await asyncio.to_thread(compiler.run_compile_job, job_id, params, emit, cancelled)
+
         raise ValueError(f"unknown job type: {jtype}")
 
 
@@ -205,6 +222,10 @@ def _notify_job(job_id: int, ok: bool, err: str = "") -> None:
             notify("ready", f"🎬 Video ready: {j.title}", "Rendered — awaiting your approval in the queue.")
         elif j.type == JobType.UPLOAD:
             notify("published", f"🚀 Published: {j.title}", (j.result or {}).get("url", ""))
+        elif j.type == JobType.FETCH or (j.type == JobType.CLIP
+                                         and (j.params or {}).get("action") in ("smart", "fetch")):
+            n = (j.result or {}).get("count", 0)
+            notify("ready", f"✂ {n} clip(s) ready: {j.title}", "Review them in Clips.")
     except Exception:
         pass
 

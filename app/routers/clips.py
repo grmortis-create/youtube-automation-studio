@@ -102,6 +102,120 @@ async def upload_source(file: UploadFile = File(...)):
             "duration": round(ffmpeg.media_duration(str(dest)), 1), "kind": "import"}
 
 
+@router.get("/clips/engine")
+def engine_status():
+    """Is the smart engine ready, and what can the style pickers offer?"""
+    from ..services import smartclip, transcribe
+    ok, why = smartclip.available()
+    return {"available": ok, "reason": why, "mode": settings.get("clip_engine", "smart"),
+            "caption_presets": smartclip.caption_presets(), "layouts": smartclip.layout_styles(),
+            "defaults": {"caption_preset": settings.get("clip_caption_preset", "pop"),
+                         "layout": settings.get("clip_layout", "auto"),
+                         "pacing": settings.get("clip_pacing", "tight"),
+                         "title_card": settings.get("clip_title_card", True)},
+            "whisper": transcribe.status()}
+
+
+@router.post("/clips/fetch")
+def fetch_url(payload: dict):
+    """Paste a link (YouTube, Twitch/Kick VOD or clip, TikTok, X…): download it
+    into the source library and, by default, let the AI cut the best clips."""
+    url = (payload.get("url") or "").strip()
+    if not url.startswith(("http://", "https://")):
+        raise HTTPException(400, "paste a full video link (https://…)")
+    params = {"action": "fetch", "url": url, "auto": bool(payload.get("auto", True))}
+    for k in ("count", "ranges", "aspect", "layout", "pacing", "caption_preset", "title_card",
+              "clip_request", "keyterms"):
+        if payload.get(k) not in (None, ""):
+            params[k] = payload[k]
+    jid = manager.submit(JobType.CLIP, title=f"Clips from link", params=params)
+    return {"job_id": jid}
+
+
+@router.post("/clips/smart")
+def smart_clips(payload: dict):
+    """AI moments from a source already in the library (studio video or import)."""
+    video_id = payload.get("video_id")
+    source_path = payload.get("source_path")
+    if not video_id and not source_path:
+        raise HTTPException(400, "video_id or source_path required")
+    params = {"action": "smart", "video_id": video_id, "source_path": source_path}
+    for k in ("count", "ranges", "aspect", "layout", "pacing", "caption_preset", "title_card",
+              "clip_request", "keyterms"):
+        if payload.get(k) not in (None, ""):
+            params[k] = payload[k]
+    jid = manager.submit(JobType.CLIP, title="AI clips", params=params)
+    return {"job_id": jid}
+
+
+@router.post("/clips/{cid}/package")
+def clip_package(cid: int, payload: dict | None = None):
+    """Research + write titles, captions and tags for every platform."""
+    from ..services import metadata, sources
+    payload = payload or {}
+    with session_scope() as s:
+        c = s.get(Clip, cid)
+        if not c:
+            raise HTTPException(404, "clip not found")
+        words, meta = list(c.words or []), dict(c.meta or {})
+        src, origin = c.source_path, c.origin
+    info = meta.get("source") or (sources.sidecar(src) if src else {})
+    credit = meta.get("credit") or ""
+    if not credit and info.get("creator") and origin in ("remix", "url", "live", "hunt"):
+        credit = sources.credit_line(info).replace("🎥 ", "Credit: ")
+    try:
+        pkg = metadata.write_package(transcript_words=words, source=info,
+                                     theme=payload.get("theme") or "", platforms=payload.get("platforms"),
+                                     credit=credit, do_research=payload.get("research", True))
+    except Exception as e:  # noqa: BLE001
+        raise HTTPException(502, f"the AI could not write the package: {e}")
+    with session_scope() as s:
+        c = s.get(Clip, cid)
+        c.meta = {**(c.meta or {}), "package": pkg}
+        if payload.get("apply", True):
+            c.title = pkg["youtube"]["title"][:120]
+            c.caption = (pkg.get("tiktok") or {}).get("caption") or pkg["youtube"]["description"]
+            c.hashtags = pkg["youtube"]["hashtags"]
+        c.updated_at = datetime.utcnow()
+        s.add(c)
+    return pkg
+
+
+@router.post("/clips/{cid}/post")
+def clip_post(cid: int, payload: dict):
+    """Queue this clip on each platform with its researched words.
+    when = "now" | "best" (each platform's next best slot) | ISO time."""
+    from ..services import remix
+    platforms = [p for p in (payload.get("platforms") or []) if p]
+    if not platforms:
+        raise HTTPException(400, "pick at least one platform")
+    with session_scope() as s:
+        c = s.get(Clip, cid)
+        if not c:
+            raise HTTPException(404, "clip not found")
+        if c.status != "ready" or not c.out_path:
+            raise HTTPException(409, "render the clip first")
+    ids = remix.queue_posts(cid, platforms, when=payload.get("when") or "best")
+    return {"post_ids": ids, "autopublish": bool(settings.get("social_autopublish", False))}
+
+
+@router.get("/clips/{cid}/thumb")
+def clip_thumb(cid: int):
+    """A still from the rendered clip (cached next to it) for the grid."""
+    with session_scope() as s:
+        c = s.get(Clip, cid)
+        if not c or not c.out_path or not Path(c.out_path).exists():
+            raise HTTPException(404, "clip not rendered yet")
+        path = Path(c.out_path)
+    thumb = path.with_suffix(".jpg")
+    if not thumb.exists():
+        try:
+            ffmpeg.run(["-ss", "1.0", "-i", str(path), "-frames:v", "1", "-vf", "scale=360:-2", str(thumb)])
+        except Exception:  # noqa: BLE001
+            raise HTTPException(404, "no thumbnail")
+    return FileResponse(thumb, media_type="image/jpeg")
+
+
 @router.post("/clips/suggest")
 def suggest(payload: dict):
     """Auto-cut: analyse the source + propose scored clips (runs as a live job)."""
@@ -151,6 +265,8 @@ def update_clip(cid: int, payload: dict):
             c.hashtags = payload["hashtags"] or []
         if "options" in payload:
             c.options = {**(c.options or {}), **(payload["options"] or {})}
+        if isinstance(payload.get("package"), dict):
+            c.meta = {**(c.meta or {}), "package": payload["package"]}
         bounds_changed = False
         if "start_sec" in payload:
             c.start_sec = max(0.0, float(payload["start_sec"]))

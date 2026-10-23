@@ -103,8 +103,8 @@ def generate(prompt: str, out_path: str, *, width: int = 1920, height: int = 108
     if not key or not available():
         return None
     model = settings.get("nano_banana_model", "gemini-2.5-flash-image")
-    url = (f"https://generativelanguage.googleapis.com/v1beta/models/"
-           f"{model}:generateContent?key={key}")
+    # key in a header: a URL ends up in every error message (and so in the logs)
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 
     parts: list[dict] = [{"text": (prompt or "") + _STYLE_SUFFIX}]
     for ref in (refs or []):
@@ -118,7 +118,7 @@ def generate(prompt: str, out_path: str, *, width: int = 1920, height: int = 108
 
     try:
         with httpx.Client(timeout=120, follow_redirects=True,
-                          headers={"User-Agent": _UA}) as c:
+                          headers={"User-Agent": _UA, "x-goog-api-key": key}) as c:
             r = c.post(url, json=body)
             r.raise_for_status()
             data = r.json()

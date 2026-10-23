@@ -23,12 +23,18 @@ async function boot() {
 
   connectWs();
   dockInit();
-  await loadChannels();
+  await Promise.all([loadChannels(), loadFeatures()]);
   refreshBrain();
   setInterval(refreshBrain, 300000);
 
   if (!location.hash) location.hash = 'home';
   await renderRoute();
+
+  /* Review aid for screenshots: ?zoom=0.6 fits more of a page into a fixed
+     capture, ?scroll=900 starts lower down. No effect without the parameters. */
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('zoom')) document.body.style.zoom = qs.get('zoom');
+  if (qs.get('scroll')) setTimeout(() => { $('#main').scrollTop = Number(qs.get('scroll')) || 0; }, 900);
 
   /* A finished job anywhere refreshes the current view, so the studio never
      shows a stale picture of itself. */

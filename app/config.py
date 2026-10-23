@@ -34,13 +34,16 @@ RESEARCH_DIR = DATA_DIR / "research"
 CLIPS_DIR = DATA_DIR / "clips"            # cut short-form clips (per platform)
 EXPORTS_DIR = DATA_DIR / "exports"        # manual-post bundles (media + caption)
 UPLOADS_DIR = ROOT / ".studio-uploads"    # user-imported source videos (e.g. Google Flow)
+TRANSCRIPTS_DIR = DATA_DIR / "transcripts"  # cached word-level transcripts (one per source file)
+FOUND_DIR = DATA_DIR / "found"            # clips the hunter downloaded from other sites
+LIVE_DIR = DATA_DIR / "live"              # live-stream buffers + the moments cut from them
 
 DB_PATH = DATA_DIR / "db.sqlite"
 SETTINGS_FILE = CONFIG_DIR / "settings.yaml"
 
 for _d in (DATA_DIR, OUTPUTS_DIR, ASSETS_DIR, VOICES_DIR, THUMBS_DIR,
            MUSIC_DIR, LOGS_DIR, RESEARCH_DIR, CLIPS_DIR, EXPORTS_DIR,
-           UPLOADS_DIR, CONFIG_DIR):
+           UPLOADS_DIR, TRANSCRIPTS_DIR, FOUND_DIR, LIVE_DIR, CONFIG_DIR):
     _d.mkdir(parents=True, exist_ok=True)
 
 # ── Built-in defaults ────────────────────────────────────────────────────
@@ -175,13 +178,64 @@ DEFAULTS: dict[str, Any] = {
     "clip_caption_style": "karaoke",        # karaoke | block | none
     "clip_intro_seconds": 0.0,              # 0 = no auto intro card
     "clip_outro_seconds": 1.6,              # trailing CTA card length (0 = none)
-    "clip_whisper": False,                  # transcribe imported clips if faster-whisper is installed
+    "clip_whisper": True,                   # transcribe imported clips (local faster-whisper, GPU)
+    # Smart clip engine (vendored BridgeClip): AI moments, face-tracked 9:16, pro captions.
+    "clip_engine": "smart",                 # smart | classic (blurred fill, no AI planner)
+    "clip_caption_preset": "pop",           # pop|spotlight|impact|glow|boxed|sweep|editorial|hype|punch|neon|headline|paper|subtle
+    "clip_layout": "auto",                  # auto (faces/splits/screens) | fill | fit
+    "clip_pacing": "tight",                 # tight cuts dead air + filler words; natural keeps timing
+    "clip_title_card": True,                # hook title card at the top of each clip
     # A/B testing (post 2 variants, keep the winner, iterate)
     "ab_enabled": True,
     "ab_variants": 2,
     "ab_gap_hours": 24,                     # stagger between variants
     "ab_decision_hours": 72,                # wait this long before picking a winner
     "ab_metric": "views",                   # winner metric: views | engagement_rate | watch_time_sec
+
+    # ── Speech-to-text (faster-whisper, local) ───────────────────────────
+    # GPU first: the RTX card transcribes an hour of speech in a few minutes with
+    # large-v3 (already in the HF cache). CPU falls back to "small".
+    "whisper_device": "auto",               # auto | cuda | cpu
+    "whisper_model_gpu": "large-v3",
+    "whisper_model_cpu": "small",
+    "whisper_compute_cuda": "int8_float16", # ~1.6 GB VRAM for large-v3 — leaves room for ComfyUI
+    "whisper_compute_cpu": "int8",
+
+    # ── Source downloads (yt-dlp) ─────────────────────────────────────────
+    "source_max_height": 1080,              # download cap; vertical sources keep their own shape
+
+    # ── Clip Hunter: scheduled theme research → viral clips from other sites ──
+    "hunt_limit": 30,                       # candidates kept per run (after ranking)
+    "hunt_download": 6,                     # top-N downloaded automatically per run
+    "hunt_max_age_hours": 72,               # only clips newer than this
+    "hunt_max_duration": 180,               # seconds; longer finds are skipped
+    "hunt_min_views": 0,
+    "hunt_sources": ["youtube", "reddit", "news"],
+
+    # ── Remix: a found clip → a postable short (new voice, captions, credit) ──
+    "remix_voiceover": True,                # AI commentary over the clip (original audio ducked)
+    "remix_voice": "en-US-AndrewMultilingualNeural",
+    "remix_original_gain_db": -16.0,        # how far the source audio drops under the voice-over
+    "remix_credit": True,                   # burn "🎥 @creator" so the source is always credited
+    "remix_caption_style": "hormozi",
+
+    # ── Long-form compilation agent ───────────────────────────────────────
+    "compile_clip_count": 10,
+    "compile_voice": "en-US-AndrewMultilingualNeural",
+    "compile_music": True,
+
+    # ── Live clipper ──────────────────────────────────────────────────────
+    "live_segment_seconds": 4,              # HLS-style buffer segment length
+    "live_buffer_minutes": 10,              # how much stream stays on disk
+    "live_pre_seconds": 32,                 # cut starts this long before the chat peak
+    "live_post_seconds": 12,                # …and ends this long after it
+    "live_threshold": 3.0,                  # z-score of the moment signal that counts as "something happened"
+    "live_cooldown_seconds": 90,            # no two moments closer than this
+    "live_auto_render": True,               # render a vertical clip as soon as a moment is cut
+    "live_enabled": True,                   # master switch: watch the channels on the watch list
+    "hunt_enabled": True,                   # master switch: hunts run on their schedules
+    # Pages shown in the menu (Settings → Features)
+    "feature_create": True, "feature_clips": True, "feature_hunt": True, "feature_live": True,
 }
 
 # Map of provider-key-name -> environment variable that may hold it.
@@ -205,6 +259,11 @@ ENV_KEYS = {
     "instagram": "YTA_INSTAGRAM_TOKEN",
     "facebook": "YTA_FACEBOOK_TOKEN",
     "meta": "YTA_META_TOKEN",              # shared Meta Graph token (IG + FB)
+    # Free Twitch app (dev.twitch.tv) — unlocks "top clips" search for the hunter.
+    "twitch": "YTA_TWITCH_CLIENT_ID",
+    "twitch_secret": "YTA_TWITCH_CLIENT_SECRET",
+    # Optional: OpenRouter (the original BridgeClip engine's provider).
+    "openrouter": "YTA_OPENROUTER_API_KEY",
 }
 
 

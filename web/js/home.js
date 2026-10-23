@@ -11,7 +11,7 @@ ROUTES.home = async function renderHome() {
   await loadChannels();
   fillChannelSelect($('#home-channel'));
   homeBind();
-  await Promise.all([homeStats(), homeJobs(), homeAttention(), homeRecent()]);
+  await Promise.all([homeTools(), homeStats(), homeJobs(), homeAttention(), homeRecent()]);
 };
 
 let homeBound = false;
@@ -81,6 +81,58 @@ async function homeIdeas() {
         i.why ? el('div', { class: 'option-why' }, i.why) : null),
       el('span', { class: 'option-pick' }, 'use →'))),
   ), { wide: true });
+}
+
+/* ── clip studio: one card per tool, with its live state ──────────────
+   The quickest way into Clips, Hunt and Live; a card leaves when its feature
+   is switched off. Clips takes a link right here. */
+async function homeTools() {
+  const host = $('#home-tools');
+  if (!host) return;
+  const pages = (STATE.features || {}).pages || {};
+  const composer = $('[data-view="home"] .composer');
+  if (composer) composer.classList.toggle('hidden', pages.create === false);
+  const [clips, hunts, live] = await Promise.all([
+    pages.clips === false ? [] : api('clips', { query: { limit: 300 } }).catch(() => []),
+    pages.hunt === false ? [] : api('hunts').catch(() => []),
+    pages.live === false ? [] : api('live').catch(() => []),
+  ]);
+  const card = (route, icon, title, note, body) => el('div', { class: 'card tool-card' },
+    el('div', { class: 'card-head', style: 'cursor:pointer', onclick: () => go(route) },
+      el('div', {}, el('div', { class: 'card-title' }, `${icon}  ${title}`), el('div', { class: 'tiny muted' }, note)),
+      el('div', { class: 'spacer' }), el('span', { class: 'tiny muted' }, 'open →')),
+    body);
+  const parts = [];
+  if (pages.clips !== false) {
+    const ready = clips.filter((c) => c.status === 'ready').length;
+    const url = el('input', { class: 'input', placeholder: 'Paste a video link…' });
+    const goBtn = el('button', { class: 'btn btn-primary btn-sm', onclick: async () => {
+      const link = url.value.trim();
+      if (!/^https?:\/\//.test(link)) { toast('Paste a full link (https://…)', 'warning'); return; }
+      try {
+        await api('clips/fetch', { method: 'POST', body: { url: link } });
+        toast('Finding the best moments — follow it in Clips', 'accent'); go('clips');
+      } catch (e) { toast(e.message, 'critical'); }
+    } }, 'Clip it');
+    url.addEventListener('keydown', (e) => { if (e.key === 'Enter') goBtn.click(); });
+    parts.push(card('clips', '✂', 'Clips', `${ready} ready to post`, el('div', { class: 'row', style: 'flex-wrap:nowrap' }, url, goBtn)));
+  }
+  if (pages.hunt !== false) {
+    const on = hunts.filter((h) => h.enabled);
+    const next = on.map((h) => h.next_run).filter(Boolean).sort()[0];
+    const kept = hunts.reduce((n, h) => n + ((h.counts || {}).found || 0) + ((h.counts || {}).ready || 0), 0);
+    parts.push(card('hunt', '⌕', 'Hunt', `${on.length} of ${hunts.length} hunts scheduled`,
+      el('div', { class: 'small muted' }, next ? `Next run ${new Date(next).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' })} · ${kept} clips waiting`
+                                         : hunts.length ? `${kept} clips waiting · no run scheduled` : 'Make a hunt: a theme + the times it should run.')));
+  }
+  if (pages.live !== false) {
+    const isLive = live.filter((w) => w.status === 'live');
+    const moments = live.reduce((n, w) => n + ((w.runtime || {}).moments || 0), 0);
+    parts.push(card('live', '●', 'Live', `${live.length} channel${live.length === 1 ? '' : 's'} on the watch list`,
+      el('div', { class: 'small muted' }, live.length ? `${isLive.length} live now · ${moments} moments this session` : 'Add a Twitch, Kick or YouTube channel to clip its big moments.')));
+  }
+  clear(host).append(...parts);
+  host.classList.toggle('hidden', !parts.length);
 }
 
 /* ── KPI row ──────────────────────────────────────────────── */

@@ -56,10 +56,17 @@ class YouTubeAdapter(PlatformAdapter):
         privacy = str(meta.get("privacy", "public") or "public")
         scheduled_at = getattr(post, "scheduled_at", None)
 
-        # description = caption; tags = hashtags (stripped of leading '#').
+        # description = caption (+ its hashtags); tags = the researched search
+        # phrases in meta['tags'] when present, else the hashtags without '#'.
         description = (getattr(post, "caption", "") or "").strip()
         raw_tags = getattr(post, "hashtags", None) or []
-        tags = [str(t).lstrip("#").strip() for t in raw_tags if t]
+        if meta.get("tags"):
+            tags = [str(t).strip() for t in meta["tags"] if str(t).strip()]
+            missing = [h for h in raw_tags if h and h.lower() not in description.lower()]
+            if missing:
+                description = (description + "\n\n" + " ".join(missing)).strip()
+        else:
+            tags = [str(t).lstrip("#").strip() for t in raw_tags if t]
         title = (getattr(post, "title", "") or "").strip() or "Untitled"
         thumb = meta.get("thumbnail_path") or None
 
